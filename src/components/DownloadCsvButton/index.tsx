@@ -2,35 +2,48 @@ import { DownloadOutlined } from '@ant-design/icons'
 import { Button, message } from 'antd'
 import { useState } from 'react'
 
-import { downloadCsv, type RoleDownloadParams } from '@services/downloadService'
+import { notifyApiError } from '@utils/apiErrorNotifications'
 
-import type { TableSearchParams } from '@type/table-search.type'
+import {
+  downloadCsv,
+  type CsvDownloadParams,
+  type CsvDownloadType
+} from '@services/downloadService'
 
-type DownloadCsvButtonProps = {
+const labels: Record<CsvDownloadType, { text: string; scope: string }> = {
+  user: {
+    text: 'CSV всех пользователей',
+    scope: 'Скачать CSV всех пользователей с учётом серверных фильтров'
+  },
+  role: { text: 'CSV всех ролей', scope: 'Скачать CSV всех ролей' },
+  session: {
+    text: 'CSV всех сессий',
+    scope: 'Скачать CSV всех сессий с учётом серверных фильтров'
+  },
+  log: { text: 'CSV всех событий', scope: 'Скачать CSV всех событий с учётом серверных фильтров' }
+}
+
+interface DownloadCsvButtonProps {
+  type: CsvDownloadType
+  params?: CsvDownloadParams
   disabled?: boolean
-  iconOnly?: boolean
-} & (
-  | { type: 'user'; params?: TableSearchParams }
-  | { type: 'role'; params?: RoleDownloadParams }
-  | { type: 'session'; params?: TableSearchParams }
-  | { type: 'log'; params?: TableSearchParams }
-)
+}
 
 const DownloadCsvButton = ({
   type,
   params,
-  disabled,
-  iconOnly = false
+  disabled
 }: DownloadCsvButtonProps) => {
+  const { text, scope } = labels[type]
   const [isDownloading, setIsDownloading] = useState(false)
 
   const handleDownload = async () => {
     setIsDownloading(true)
     try {
       await downloadCsv(type, params)
-      message.success('Файл успешно сохранен')
-    } catch {
-      message.error('Не удалось выгрузить CSV')
+      message.success('CSV скачан')
+    } catch (error) {
+      notifyApiError(error, 'Не удалось скачать CSV')
     } finally {
       setIsDownloading(false)
     }
@@ -38,16 +51,15 @@ const DownloadCsvButton = ({
 
   return (
     <Button
-      type={iconOnly ? 'default' : 'primary'}
-      icon={<DownloadOutlined />}
-      aria-label="Выгрузить CSV"
-      title="Выгрузить CSV"
+      icon={<DownloadOutlined aria-hidden />}
+      aria-label={scope}
+      title={scope}
       data-cy={`${type}-download-csv`}
       disabled={disabled}
       loading={isDownloading}
       onClick={handleDownload}
     >
-      {iconOnly ? null : 'Выгрузить CSV'}
+      {text}
     </Button>
   )
 }
