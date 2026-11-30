@@ -8,7 +8,7 @@ export const useCompactTable = () => {
   const [fullView, setFullView] = useState(false)
   const compact = isMobile && !fullView
   const toggle = isMobile ? (
-    <Button onClick={() => setFullView(!fullView)}>
+    <Button data-table-view-toggle onClick={() => setFullView(!fullView)}>
       {compact ? 'Полная таблица' : 'Компактный вид'}
     </Button>
   ) : null

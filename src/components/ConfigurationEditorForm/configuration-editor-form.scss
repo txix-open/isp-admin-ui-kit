@@ -253,6 +253,29 @@
       white-space: normal;
       text-align: start;
     }
+
+    // Top navigation keeps whole labels; Ant Design handles overflow and swipe.
+    &.ant-tabs-top {
+      .ant-tabs-tab {
+        flex: none;
+        max-width: none;
+      }
+      .ant-tabs-tab-btn,
+      .config-form__nav-label {
+        white-space: nowrap;
+        overflow-wrap: normal;
+      }
+      .config-form__nav-label {
+        max-width: min(320px, 70cqi);
+        > span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        code {
+          display: none;
+        }
+      }
+    }
   }
   &__nav-label {
     display: flex;

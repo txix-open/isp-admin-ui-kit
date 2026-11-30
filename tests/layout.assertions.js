@@ -26,7 +26,9 @@ window.layoutTest.check = () => {
   const metrics = window.layoutTest.metrics()
   // Split layouts scroll within their columns and detail panels.
   verifyScroll(
-    document.querySelector('.page-layout:not(.page-layout--split) > .page-layout__body'),
+    document.querySelector(
+      '.page-layout:not(.page-layout--split) > .page-layout__body'
+    ),
     document.querySelector('.page-layout > .page-header')
   )
   assert(
@@ -38,10 +40,12 @@ window.layoutTest.check = () => {
     'The document scrolls horizontally'
   )
 
-  if (innerWidth < 768) {
+  {
     for (const page of document.querySelectorAll(
       '.modules-page, .roles-page'
     )) {
+      if (innerWidth >= (page.classList.contains('modules-page') ? 1024 : 768))
+        continue
       const selected = page.dataset.selected === 'true'
       const list = page.querySelector(':scope > .column')
       const details = page.querySelector(
@@ -106,7 +110,9 @@ window.layoutTest.check = () => {
     )
   }
 
-  const role = document.querySelector('.roles-content:not(.roles-content--standalone), .roles-content--standalone > .roles-content__body')
+  const role = document.querySelector(
+    '.roles-content:not(.roles-content--standalone), .roles-content--standalone > .roles-content__body'
+  )
   const variable = document.querySelector('.variable-editor-form__fields')
   if (visible(variable)) {
     assert(
