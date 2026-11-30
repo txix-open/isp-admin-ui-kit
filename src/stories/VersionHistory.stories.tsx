@@ -1,8 +1,8 @@
 import { loader } from '@monaco-editor/react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button, Table } from 'antd'
-import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker'
-import JsonWorker from 'monaco-editor/esm/vs/language/json/json.worker?worker'
+import EditorWorker from 'monaco-editor/editor/editor.worker?worker'
+import JsonWorker from 'monaco-editor/languages/features/json/json.worker?worker'
 import { useState } from 'react'
 import type { Key } from 'react'
 

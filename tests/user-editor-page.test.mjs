@@ -116,7 +116,12 @@ function renderEditor({
   const execute = runInThisContext(
     `(function(require, module, exports) { ${compiled} })`
   )
-  execute((name) => mocks[name] ?? require(name), module, module.exports)
+  execute(
+    (name) =>
+      mocks[name] ? { __esModule: true, ...mocks[name] } : require(name),
+    module,
+    module.exports
+  )
   const html = renderToStaticMarkup(React.createElement(module.exports.default))
   return { html, calls, buttons }
 }
