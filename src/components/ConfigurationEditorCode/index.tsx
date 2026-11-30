@@ -29,8 +29,10 @@ const ConfigurationEditorCode: FC<ConfigurationEditorPropsType> = ({
   disabled = false
 }) => {
   const editorValue = JSON.stringify(bufConfig?.data, null, '\t')
-  const contentSubscription = useRef<IDisposable>()
-  const suggestionTimer = useRef<ReturnType<typeof setTimeout>>()
+  const contentSubscription = useRef<IDisposable | undefined>(undefined)
+  const suggestionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  )
   const [parseError, setParseError] = useState(false)
   const [monacoInstance, setMonacoInstance] = useState<typeof Monaco | null>(
     null

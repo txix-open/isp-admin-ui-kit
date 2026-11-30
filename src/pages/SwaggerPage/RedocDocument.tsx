@@ -7,7 +7,7 @@ const RedocDocument = ({
   containerRef
 }: {
   store: AppStore
-  containerRef: RefObject<HTMLDivElement>
+  containerRef: RefObject<HTMLDivElement | null>
 }) => {
   useLayoutEffect(() => {
     const container = containerRef.current
