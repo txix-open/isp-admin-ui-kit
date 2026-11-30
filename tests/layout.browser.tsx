@@ -50,9 +50,6 @@ import { baseSetupStore, Context } from '../src/stores'
 import { PermissionKeysType } from '../src/type/roles.type'
 import { configureOfflineAuth } from './full-app-fixtures'
 
-import 'react-resizable/css/styles.css'
-import 'simplebar-react/dist/simplebar.min.css'
-
 const user = {
   id: 7,
   firstName: 'Александр',

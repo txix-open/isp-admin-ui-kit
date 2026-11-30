@@ -81,8 +81,8 @@ React 19. Для приложения на React 19 устанавливайте
   "antd": ">=6.0.0",
   "axios": "^1.20.0",
   "dayjs": "^1.11.21",
-  "isp-ui-kit": "^3.0.0",
-  "monaco-editor": "^0.55.1",
+  "isp-ui-kit": "^3.0.1",
+  "monaco-editor": "^0.58.0",
   "react": ">=18",
   "react-dom": ">=18",
   "react-hook-form": "^7.78.0",
@@ -152,11 +152,11 @@ import { loader } from '@monaco-editor/react';
 import * as monaco from 'monaco-editor';
 
 // импорт worker-файлов
-import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
-import cssWorker from 'monaco-editor/esm/vs/language/css/css.worker?worker';
-import htmlWorker from 'monaco-editor/esm/vs/language/html/html.worker?worker';
-import jsonWorker from 'monaco-editor/esm/vs/language/json/json.worker?worker';
-import tsWorker from 'monaco-editor/esm/vs/language/typescript/ts.worker?worker';
+import editorWorker from 'monaco-editor/editor/editor.worker?worker';
+import cssWorker from 'monaco-editor/languages/features/css/css.worker?worker';
+import htmlWorker from 'monaco-editor/languages/features/html/html.worker?worker';
+import jsonWorker from 'monaco-editor/languages/features/json/json.worker?worker';
+import tsWorker from 'monaco-editor/languages/features/typescript/ts.worker?worker';
 
 // настройка окружения Monaco
 self.MonacoEnvironment = {
@@ -366,7 +366,7 @@ production-версию и создаёт `isp-admin-ui-kit-<version>.tgz` бе�
 выполните (подставьте версию созданного архива):
 
 ```bash
-npm install ./vendor/isp-admin-ui-kit-1.14.1.tgz
+npm install ./vendor/isp-admin-ui-kit-3.0.0.tgz
 ```
 
 Закоммитьте в приложении архив, `package.json` и `package-lock.json` и запускайте
@@ -457,19 +457,19 @@ MIT License.
 ### Исправления зависимостей и совместимость
 
 UI-kit требует `react-router-dom@^7.18.6` и `axios@^1.20.0`. Обновляйте эти peer
-зависимости также в приложении-потребителе. Monaco остаётся в ветке 0.55,
-Mermaid — в ветке 11. JSONViewer сам подключает минимальный полифил Buffer,
+зависимости также в приложении-потребителе. Monaco обновлён до 0.58,
+Mermaid — до 12. JSONViewer сам подключает минимальный полифил Buffer,
 необходимый браузерной сборке парсера JSON Schema.
 
-В корневом `package.json` зафиксированы overrides DOMPurify (`~3.4.18`),
-KaTeX (`~0.18.2`), minimatch 7–10 (`^11.0.1`) и glob 9–14.0.1 (`^14.0.2`).
-Они проверены сборками библиотеки и Storybook. npm применяет overrides только
-из корневого проекта: при установке опубликованной библиотеки потребитель должен
-иметь такие же overrides для DOMPurify/KaTeX. Обновление lock-файла библиотеки
-само по себе не обновляет зависимости приложения.
+В корневом `package.json` оставлено только адресное исключение glob внутри
+Storybook docgen-плагина до исправления его собственной зависимости.
+Архивы обоих UI-пакетов хранятся только в приложении-потребителе.
 
 Проверки: `node --test tests/*.test.mjs`,
 `npx tsc --noEmit --emitDeclarationOnly false`, `npm run build:prod`,
 `npm run build-storybook`, `npm audit`.
-Браузерная проверка зависимостей находится в `isp-admin-ui/tests/dependency-smoke.html`
-и собирается командой `npm run test:dependencies` в приложении.
+Для локальной проверки используйте Node.js 24 (`nvm use`) и `npm ci`.
+Сборщик библиотеки — Rollup 4.69, Storybook 10.6 использует Vite 8.4.
+TypeScript остаётся 6, Babel — 7, ESLint — 9 из-за совместимости плагинов.
+ReDoc остаётся 2: версия 3 не предоставляет используемые AppStore/StoreBuilder/ErrorBoundary.
+Для разработки isp-ui-kit подключён из Git по точному коммиту; нужен доступ к репозиторию isp/isp-ui-kit. Его prepare собирает dist при установке. Публичная зависимость остаётся peerDependency, а приложение устанавливает оба архива из своего vendor/.

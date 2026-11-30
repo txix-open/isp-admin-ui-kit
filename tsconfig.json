@@ -2,14 +2,17 @@
   "compilerOptions": {
     "target": "es2022",
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "strict": true,
     "esModuleInterop": true,
-    "lib": ["es2022", "dom", "dom.iterable"],
+    "lib": [
+      "es2022",
+      "dom",
+      "dom.iterable"
+    ],
     "emitDeclarationOnly": true,
     "outDir": "./dist/",
-    "baseUrl": ".",
     "rootDir": "./src",
     "sourceMap": true,
     "declaration": true,
@@ -19,23 +22,59 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@assets/*": ["src/assets/*"],
-      "@constants/*": ["src/constants/*"],
-      "@entries/*": ["src/entries/*"],
-      "@ui/*": ["src/ui/*"],
-      "@widgets/*": ["src/widgets/*"],
-      "@components/*": ["src/components/*"],
-      "@modules/*": ["src/modules/*"],
-      "@hooks/*": ["src/hooks/*"],
-      "@pages/*": ["src/pages/*"],
-      "@services/*": ["src/services/*"],
-      "@stores/*": ["src/stores/*"],
-      "@type/*": ["src/type/*"],
-      "@utils/*": ["src/utils/*"],
-      "@routes/*": ["src/routes/*"]
+      "@assets/*": [
+        "./src/assets/*"
+      ],
+      "@constants/*": [
+        "./src/constants/*"
+      ],
+      "@entries/*": [
+        "./src/entries/*"
+      ],
+      "@ui/*": [
+        "./src/ui/*"
+      ],
+      "@widgets/*": [
+        "./src/widgets/*"
+      ],
+      "@components/*": [
+        "./src/components/*"
+      ],
+      "@modules/*": [
+        "./src/modules/*"
+      ],
+      "@hooks/*": [
+        "./src/hooks/*"
+      ],
+      "@pages/*": [
+        "./src/pages/*"
+      ],
+      "@services/*": [
+        "./src/services/*"
+      ],
+      "@stores/*": [
+        "./src/stores/*"
+      ],
+      "@type/*": [
+        "./src/type/*"
+      ],
+      "@utils/*": [
+        "./src/utils/*"
+      ],
+      "@routes/*": [
+        "./src/routes/*"
+      ]
     }
   },
-  "types": ["vite/client"],
-  "include": ["src"],
-  "exclude": ["node_modules", "dist", "src/stories"]
+  "types": [
+    "vite/client"
+  ],
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/stories"
+  ]
 }
