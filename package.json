@@ -33,7 +33,8 @@
   },
   "sideEffects": [
     "*.css",
-    "*.scss"
+    "*.scss",
+    "./dist/**/styles/*.js"
   ],
   "scripts": {
     "build": "rollup -c && tsc-alias -p tsconfig.json",

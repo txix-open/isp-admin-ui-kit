@@ -53,6 +53,7 @@ export const TableDate = ({
       aria-label={date.format(dateFormats.fullFormat)}
     >
       <span>{date.format('DD.MM.YYYY')}</span>
+      {' '}
       <span>{date.format('HH:mm:ss')}</span>
     </time>
   )
@@ -77,6 +78,7 @@ export const TableStatus = ({
   return (
     <span className="admin-table-status" data-tone={tone}>
       <Icon aria-hidden />
+      {' '}
       <span>{children}</span>
     </span>
   )
