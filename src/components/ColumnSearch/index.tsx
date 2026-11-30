@@ -29,6 +29,19 @@ type SearchOptions =
 export const getColumnSearchProps = <T,>(
   config: SearchOptions
 ): TableColumnType<T> => ({
+  onHeaderCell: () => ({
+    onKeyDownCapture: (event) => {
+      const trigger =
+        event.target instanceof Element
+          ? event.target.closest<HTMLElement>('.ant-table-filter-trigger')
+          : null
+      if (trigger && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault()
+        event.stopPropagation()
+        trigger.click()
+      }
+    }
+  }),
   filterDropdownProps: {
     classNames: { root: 'admin-table-filter-popup' },
     getPopupContainer: () => document.body

@@ -467,7 +467,7 @@ const ObjectFieldTemplate: FC<ObjectFieldTemplateProps> = ({
           key: `property:${property.name}`,
           label: (
             <span className="config-form__nav-label">
-              <span>{label}</span>
+              <span title={label}>{label}</span>
               {label !== property.name && <code>{property.name}</code>}
             </span>
           ),

@@ -139,6 +139,10 @@ export const useTableSearch = <T>(
       const value = query?.[field]
       return {
         ...column,
+        onHeaderCell: (record) => ({
+          ...column.onHeaderCell?.(record),
+          'data-table-field': field
+        }),
         ...(column.filterDropdown
           ? {
               filteredValue:

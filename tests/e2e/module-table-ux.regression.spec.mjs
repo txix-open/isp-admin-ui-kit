@@ -47,6 +47,9 @@ test('module table ux', async ({ page }) => {
     ).toBe(1)
   }
   await page.setViewportSize({ width: 768, height: 1000 })
+  await expect(page.locator('.modules-page > .column')).toBeHidden()
+  await expect(versionHeader).toHaveCount(2)
+  await page.setViewportSize({ width: 375, height: 812 })
   await expect(versionHeader).toHaveCount(0)
   await expect(page.getByText('Версия 1 · Корректная')).toBeVisible()
   await page.setViewportSize({ width: 1440, height: 1000 })
@@ -119,12 +122,13 @@ test('module table ux', async ({ page }) => {
   )
   await page.keyboard.press('Escape')
   assert.equal(await evaluate(`document.querySelector('${input}')`), null)
-  assert.equal(
-    await evaluate(
-      `document.activeElement.getAttribute('aria-label')?.startsWith('Переименовать конфигурацию')`
-    ),
-    true
-  )
+  await expect
+    .poll(() =>
+      evaluate(
+        `document.activeElement.getAttribute('aria-label')?.startsWith('Переименовать конфигурацию')`
+      )
+    )
+    .toBe(true)
 
   await evaluate(
     `window.layoutFixtures.queryStates.configurations={currentData:undefined,isLoading:true,isFetching:true};window.layoutTest.show('${path}')`
