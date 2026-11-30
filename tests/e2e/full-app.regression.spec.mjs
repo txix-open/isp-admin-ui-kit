@@ -460,6 +460,18 @@ test('configuration code protects invalid JSON and shares a valid draft across m
   await expect(modes).toHaveCSS('border-top-width', '0px')
   await modes.getByRole('radio', { name: 'JSON' }).press('ArrowRight')
   const code = page.getByRole('textbox', { name: 'JSON-код конфигурации' })
+  await expect
+    .poll(() => page.evaluate(() => window.monacoDiagnostics))
+    .toEqual({
+      validate: true,
+      schemas: [
+        {
+          uri: 'schema://model/schema.json',
+          fileMatch: ['*'],
+          schema: { type: 'object' }
+        }
+      ]
+    })
   await code.fill('{')
   await expect(
     page.getByText('Некорректный JSON', { exact: true })
