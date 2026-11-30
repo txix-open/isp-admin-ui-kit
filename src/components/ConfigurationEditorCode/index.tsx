@@ -42,7 +42,7 @@ const ConfigurationEditorCode: FC<ConfigurationEditorPropsType> = ({
 
   useEffect(() => {
     if (monacoInstance && jsonSchema) {
-      const jsonDefaults = (monacoInstance.languages as any).json.jsonDefaults
+      const jsonDefaults = monacoInstance.json.jsonDefaults
       jsonDefaults.setDiagnosticsOptions({
         validate: true,
         schemas: [

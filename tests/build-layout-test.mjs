@@ -28,7 +28,20 @@ const mocks = {
   '@services/gitConfigurationService': `export { gitConfigurationApi as default } from ${JSON.stringify(path.join(root, 'tests/full-app-fixtures.ts'))};`,
   '@components/ConfigurationEditorJson': `import Editor from ${JSON.stringify(path.join(root, 'src/components/ConfigurationEditorJson/index.tsx'))}; export default (props) => window.layoutFixtures.fullApp ? <Editor {...props} /> : <div>Тестовый JSON конфигурации</div>;`,
   '@components/ConfigurationEditorCode': `import Editor from ${JSON.stringify(path.join(root, 'src/components/ConfigurationEditorCode/index.tsx'))}; export default (props) => window.layoutFixtures.fullApp ? <Editor {...props} /> : <div>Тестовый редактор кода</div>;`,
-  '@monaco-editor/react': `export const loader = { config: () => {}, init: () => Promise.resolve({}) }; export const DiffEditor = ({ original, modified }) => <div data-testid="offline-diff"><pre>{original}</pre><pre>{modified}</pre></div>; export default ({ value, defaultValue, onChange, options }) => window.layoutFixtures.fullApp ? <textarea aria-label="JSON-код конфигурации" value={value} defaultValue={defaultValue} readOnly={options?.readOnly} onChange={(event) => onChange?.(event.target.value)} /> : <div>Тестовый редактор кода</div>;`,
+  '@monaco-editor/react': `import { useEffect } from 'react';
+    export const loader = { config: () => {}, init: () => Promise.resolve({}) };
+    export const DiffEditor = ({ original, modified }) => <div data-testid="offline-diff"><pre>{original}</pre><pre>{modified}</pre></div>;
+    // Monaco 0.58 exports JSON defaults at the root, not under languages.json.
+    const monaco = {
+      json: { jsonDefaults: { setDiagnosticsOptions: (options) => { window.monacoDiagnostics = options; } } },
+      languages: { registerCompletionItemProvider: () => ({ dispose() {} }) }
+    };
+    export default function Editor({ value, defaultValue, onChange, onMount, options }) {
+      useEffect(() => {
+        if (window.layoutFixtures.fullApp) onMount?.({ onDidChangeModelContent: () => ({ dispose() {} }) }, monaco);
+      }, []);
+      return window.layoutFixtures.fullApp ? <textarea aria-label="JSON-код конфигурации" value={value} defaultValue={defaultValue} readOnly={options?.readOnly} onChange={(event) => onChange?.(event.target.value)} /> : <div>Тестовый редактор кода</div>;
+    }`,
   '@services/accessListService': `export { accessApi as default } from ${JSON.stringify(path.join(root, 'tests/full-app-fixtures.ts'))};`,
   '@services/routeService': `export default { useGetAllRoutesQuery: () => ({ data: window.layoutFixtures.accessRoutes, isSuccess: true }) };`,
   '@components/FlowDiagram/FlowDiagram': `export const FlowDiagram = () => <div style={{ height: 1600 }}>Тестовая область диаграммы</div>;`,
