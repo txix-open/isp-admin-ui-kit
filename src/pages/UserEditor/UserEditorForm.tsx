@@ -1,5 +1,5 @@
 import { SaveOutlined } from '@ant-design/icons'
-import { Button, message } from 'antd'
+import { message } from 'antd'
 import dayjs from 'dayjs'
 import {
   FormInput,
@@ -15,6 +15,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { dateFormats } from '@constants/date'
 import { ValidationRules } from '@constants/form/validationRules'
 
+import EditorActions from '@components/EditorActions'
 import { PageBackButton, PageHeader } from '@components/PageLayout'
 
 import { notifyApiError } from '@utils/apiErrorNotifications'
@@ -37,23 +38,14 @@ import './user-editor.scss'
 type UserEditorFormProps = {
   user?: UserType
   roles: RoleType[]
-  onCancel?: () => void
-  onCreated?: () => void
-  onSavingChange?: (saving: boolean) => void
 }
 
-const UserEditorForm = ({
-  user,
-  roles,
-  onCancel,
-  onCreated,
-  onSavingChange
-}: UserEditorFormProps) => {
+const UserEditorForm = ({ user, roles }: UserEditorFormProps) => {
   const navigate = useNavigate()
   const { search } = useLocation()
   const goToUsers = () =>
     draftGuard.requestLeave(() =>
-      onCancel ? onCancel() : navigate({ pathname: routePaths.users, search })
+      navigate({ pathname: routePaths.users, search })
     )
   const isNew = !user
   const { hasPermission } = useRole()
@@ -93,16 +85,10 @@ const UserEditorForm = ({
   const draftGuard = useUnsavedChanges({
     dirty: hasChanges && isSaveBtnAvailable,
     busy: isSaving,
-    overlay: Boolean(onCancel),
     label: isNew
       ? 'Новый пользователь'
       : `Пользователь «${getUserFullName(user)}»`
   })
-  useEffect(() => {
-    onSavingChange?.(isSaving)
-    return () => onSavingChange?.(false)
-  }, [isSaving, onSavingChange])
-
   useEffect(() => {
     const subscription = watch((value, { name, type }) => {
       if (name === 'roles' && type === 'change') {
@@ -139,14 +125,24 @@ const UserEditorForm = ({
       : updateUser(updatedUser).unwrap()
 
     return saveRequest
-      .then(() => {
+      .then((createdUser) => {
         draftGuard.markSaved()
         reset(values)
         message.success(
           isNew ? 'Пользователь успешно создан' : 'Пользователь успешно изменен'
         )
-        if (isNew && onCreated) onCreated()
-        else goToUsers()
+        if (isNew) {
+          navigate(
+            {
+              pathname:
+                createdUser && createdUser.id !== undefined
+                  ? `${routePaths.users}/${createdUser.id}`
+                  : routePaths.users,
+              search
+            },
+            { replace: true }
+          )
+        }
       })
       .catch((error) => {
         if (error?.status === 409) {
@@ -177,52 +173,60 @@ const UserEditorForm = ({
         className="user-editor__header"
         title={isNew ? 'Новый пользователь' : getUserFullName(user)}
         context={
-          isNew ? 'Создание пользователя' : 'Редактирование пользователя'
+          isNew
+            ? 'Создание пользователя'
+            : isSaveBtnAvailable
+              ? 'Редактирование пользователя'
+              : 'Просмотр пользователя'
         }
         focusOnMount
         back={
           <PageBackButton
             data-cy="user-editor__header__nav__backBtn"
             className="user-editor__header__nav__backBtn"
-            aria-label={
-              onCancel
-                ? 'Отменить создание пользователя'
-                : 'Вернуться к пользователям'
-            }
+            aria-label="Вернуться к пользователям"
             disabled={isSaving}
             onClick={goToUsers}
-            icon={onCancel ? null : undefined}
           >
-            {onCancel ? 'Отмена' : 'К пользователям'}
+            К пользователям
           </PageBackButton>
         }
         actions={
-          <Button
-            disabled={!hasChanges || !isSaveBtnAvailable || isSaving}
-            loading={isSaving}
-            data-cy="user-editor__header__btn"
-            className="user-editor__header__btn"
-            htmlType="submit"
-            form="user-editor-form"
-            type="primary"
-            icon={isNew ? undefined : <SaveOutlined />}
-          >
-            {isNew ? 'Создать пользователя' : 'Сохранить изменения'}
-          </Button>
+          isSaveBtnAvailable && (
+            <EditorActions
+              formId="user-editor-form"
+              submitText={
+                isNew ? 'Создать пользователя' : 'Сохранить изменения'
+              }
+              compactSubmitText={isNew ? 'Создать' : 'Сохранить'}
+              disabled={!hasChanges}
+              busy={isSaving}
+              onCancel={goToUsers}
+              icon={isNew ? undefined : <SaveOutlined />}
+              testId="user-editor__header__btn"
+            />
+          )
         }
         description={
-          !isNew &&
-          user?.lastSessionCreatedAt && (
-            <span data-cy="user-editor__status" className="user-editor__status">
-              Последняя сессия &nbsp;
-              {dayjs(user?.lastSessionCreatedAt).format(dateFormats.fullFormat)}
-            </span>
-          )
+          isNew
+            ? 'Заполните данные. Пользователь появится после создания.'
+            : user?.lastSessionCreatedAt && (
+                <span
+                  data-cy="user-editor__status"
+                  className="user-editor__status"
+                >
+                  Последняя сессия &nbsp;
+                  {dayjs(user?.lastSessionCreatedAt).format(
+                    dateFormats.fullFormat
+                  )}
+                </span>
+              )
         }
       />
 
       <form
         id="user-editor-form"
+        noValidate
         className="user-editor__content"
         onSubmit={handleSubmit(saveUser)}
       >
@@ -248,7 +252,16 @@ const UserEditorForm = ({
           <div className="user-editor__content__email">
             <FormInput
               label="Email"
-              rules={{ required: ValidationRules.required }}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              rules={{
+                required: ValidationRules.required,
+                pattern: {
+                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                  message: 'Введите Email в формате name@example.com'
+                }
+              }}
               control={control}
               disabled={!isSaveBtnAvailable || isSaving}
               name="email"
@@ -288,6 +301,18 @@ const UserEditorForm = ({
           </div>
         </div>
       </form>
+      {isSaveBtnAvailable && (
+        <EditorActions
+          footer
+          formId="user-editor-form"
+          submitText={isNew ? 'Создать пользователя' : 'Сохранить изменения'}
+          compactSubmitText={isNew ? 'Создать' : 'Сохранить'}
+          disabled={!hasChanges}
+          busy={isSaving}
+          onCancel={goToUsers}
+          testId="user-editor__footer__btn"
+        />
+      )}
     </section>
   )
 }

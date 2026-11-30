@@ -1,3 +1,5 @@
+@use '../../components/EntityFormModal/entity-fields' as *;
+
 .user-editor {
   display: flex;
   flex-direction: column;
@@ -8,6 +10,7 @@
   background: var(--ant-color-bg-layout);
 
   &__content {
+    @include stable-entity-fields;
     flex: 1;
     min-height: 0;
     overflow: auto;

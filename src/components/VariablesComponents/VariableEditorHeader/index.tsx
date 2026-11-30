@@ -1,21 +1,17 @@
-import { Button } from 'antd'
-import { useLocation, useNavigate } from 'react-router-dom'
-
+import EditorActions from '@components/EditorActions'
 import { PageBackButton, PageHeader } from '@components/PageLayout'
-
-import { routePaths } from '@routes/routePaths'
 
 import { VariableEditorHeaderPropsType } from './variable-editor-header.type'
 
 const VariableEditorHeader = ({
+  formId,
+  onCancel,
   title,
   isNewVariable,
   isLoading,
   isDirty,
   isEditPermission
 }: VariableEditorHeaderPropsType) => {
-  const navigate = useNavigate()
-  const { search } = useLocation()
   const operation = isNewVariable
     ? 'Создание переменной'
     : isEditPermission
@@ -32,22 +28,24 @@ const VariableEditorHeader = ({
         <PageBackButton
           data-testid="variable-editor-header__back-btn"
           disabled={isLoading}
-          onClick={() => navigate({ pathname: routePaths.variables, search })}
+          onClick={onCancel}
         >
           К переменным
         </PageBackButton>
       }
       actions={
         isEditPermission && (
-          <Button
-            data-testid="variable-editor-header__save-btn"
-            type="primary"
-            loading={isLoading}
-            htmlType="submit"
-            disabled={!isDirty || isLoading}
-          >
-            {isNewVariable ? 'Создать переменную' : 'Сохранить изменения'}
-          </Button>
+          <EditorActions
+            testId="variable-editor-header__save-btn"
+            formId={formId}
+            submitText={
+              isNewVariable ? 'Создать переменную' : 'Сохранить изменения'
+            }
+            compactSubmitText={isNewVariable ? 'Создать' : 'Сохранить'}
+            disabled={!isDirty}
+            busy={isLoading}
+            onCancel={onCancel}
+          />
         )
       }
     />

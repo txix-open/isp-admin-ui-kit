@@ -10,14 +10,6 @@ test('pages', async ({ page }) => {
   const waitFor = async (code) => {
     await expect.poll(() => evaluate(code), { timeout: 5000 }).toBeTruthy()
   }
-  async function waitForDrawer() {
-    await waitFor(`(() => {
-    const panel = document.querySelector('.ant-drawer-open .ant-drawer-content-wrapper');
-    if (!panel) return false;
-    const rect = panel.getBoundingClientRect();
-    return Math.abs(rect.right - innerWidth) < 1 && Math.abs(rect.width - Math.min(960, innerWidth)) < 1;
-  })()`)
-  }
   async function show(path, width = 2560, dark = false) {
     await page.setViewportSize({
       width: width,
@@ -54,113 +46,94 @@ test('pages', async ({ page }) => {
       })
     }
   }
-  await check('new role is a draft with clear actions and focus', async () => {
-    await show('/roles/1?search=Оператор')
-    await page
-      .locator('.roles-page input[name="name"]')
-      .fill('Несохранённое название')
-    await evaluate(
-      `document.querySelector('.roles-page .roles-content').dataset.draftProbe='kept'`
-    )
-    await page.locator('button:has-text("Новая роль")').click()
-    await waitFor(`!!document.querySelector('.ant-drawer-open')`)
-    assert.equal(await evaluate(route), '/roles/1')
-    assert.equal(
-      await evaluate(
-        `document.querySelector('.roles-page input[name="name"]').value`
-      ),
-      'Несохранённое название'
-    )
-    assert.equal(
-      await evaluate(
-        `document.querySelector('.roles-page .roles-content').dataset.draftProbe`
-      ),
-      'kept'
-    )
-    assert.equal(
-      await evaluate(`document.activeElement.textContent`),
-      'Новая роль'
-    )
-    assert.equal(
-      await evaluate(
-        `document.body.textContent.includes('Роль ещё не создана')`
-      ),
-      true
-    )
-    assert.equal(
-      await evaluate(
-        `document.querySelector('.ant-drawer [data-cy="roles-content__header__save-button"]').disabled`
-      ),
-      true
-    )
-    assert.equal(await evaluate('window.layoutFixtures.roles.length'), 1)
-    await page
-      .locator('.ant-drawer input[name="name"]')
-      .fill('Новая тестовая роль')
-    await page.locator('button:has-text("Создать роль")').click()
-    await waitFor(`document.querySelector('.ant-modal') !== null`)
-    assert.equal(await evaluate('window.layoutFixtures.roles.length'), 1)
-    await page.locator('.ant-modal button:has-text("Отмена")').click()
-    await page.locator('.ant-drawer button:has-text("Отмена")').click()
-    await page.getByRole('button', { name: 'Выйти без сохранения' }).click()
-    await waitFor(`!document.querySelector('.ant-drawer-open')`)
-    assert.equal(await evaluate(route), '/roles/1')
-    assert.equal(
-      await evaluate(
-        `document.querySelector('.roles-page input[name="name"]').value`
-      ),
-      'Несохранённое название'
-    )
-    assert.equal(
-      await evaluate(
-        `new URLSearchParams(document.querySelector('[data-testid="test-route"]').dataset.search).get('search')`
-      ),
-      'Оператор'
-    )
-  })
   await check(
-    'browser back closes creation and preserves the viewed role',
+    'new role opens a separate page, retains filters and protects its draft',
     async () => {
-      await page.locator('button:has-text("Новая роль")').click()
-      await waitFor(`!!document.querySelector('.ant-drawer-open')`)
-      await evaluate('window.navigateInFixture(-1)')
-      await waitFor(`!document.querySelector('.ant-drawer-open')`)
-      assert.equal(await evaluate(route), '/roles/1')
-      assert.equal(
-        await evaluate(
-          `document.querySelector('.roles-page input[name="name"]').value`
-        ),
-        'Несохранённое название'
+      await show('/roles/1?search=Оператор')
+      await page
+        .getByRole('button', { name: 'Новая роль', exact: false })
+        .click()
+      await expect(page.getByTestId('test-route')).toHaveText('/roles/new')
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Новая роль' })
+      ).toBeVisible()
+      await expect(page.locator('.ant-drawer')).toHaveCount(0)
+      await expect(page.locator('.roles-page .column')).toHaveCount(0)
+      await expect(
+        page.locator('.roles-content input[name="name"]')
+      ).toHaveValue('')
+      await page
+        .locator('.roles-content input[name="name"]')
+        .fill('Новая тестовая роль')
+      await page
+        .getByRole('button', { name: 'Создать роль', exact: true })
+        .click()
+      await expect(
+        page.getByRole('dialog', { name: 'Подтвердите создание роли' })
+      ).toBeVisible()
+      expect(await evaluate('window.layoutFixtures.mutationCalls.length')).toBe(
+        0
+      )
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: 'Отмена', exact: true })
+        .click()
+      await page
+        .getByRole('button', { name: 'К списку ролей', exact: true })
+        .click()
+      await expect(
+        page.getByRole('button', { name: 'Выйти без сохранения' })
+      ).toBeVisible()
+      await page
+        .getByRole('button', { name: 'Продолжить редактирование' })
+        .click()
+      await expect(page.locator('input[name="name"]')).toHaveValue(
+        'Новая тестовая роль'
+      )
+      await page
+        .getByRole('button', { name: 'К списку ролей', exact: true })
+        .click()
+      await page.getByRole('button', { name: 'Выйти без сохранения' }).click()
+      await expect(page.getByTestId('test-route')).toHaveText('/roles')
+      await expect(page.getByTestId('test-route')).toHaveAttribute(
+        'data-search',
+        '?search=%D0%9E%D0%BF%D0%B5%D1%80%D0%B0%D1%82%D0%BE%D1%80'
       )
     }
   )
+
+  await check(
+    'browser back leaves the empty creation page for the viewed role',
+    async () => {
+      await show('/roles/1?search=Оператор')
+      await page
+        .getByRole('button', { name: 'Новая роль', exact: false })
+        .click()
+      await expect(page.getByTestId('test-route')).toHaveText('/roles/new')
+      await evaluate('window.navigateInFixture(-1)')
+      await expect(page.getByTestId('test-route')).toHaveText('/roles/1')
+    }
+  )
+
   for (const width of [2560, 375])
-    await check(`direct creation drawer at ${width}px`, async () => {
+    await check(`direct creation page at ${width}px`, async () => {
       await show('/roles/new', width)
-      await waitForDrawer()
-      assert.equal(await evaluate('window.layoutTest.check().passed'), true)
-      assert.equal(
-        await evaluate(
-          `document.querySelector('.ant-drawer-content-wrapper').getBoundingClientRect().width <= innerWidth`
-        ),
-        true
-      )
-      assert.equal(
-        await evaluate(`(() => {
-        const fields = [...document.querySelectorAll('.ant-drawer input, .ant-drawer .page-header__actions button')];
-        return fields.every(field => { const box = field.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth + 1; });
-      })()`),
-        true
-      )
-      assert.equal(
-        await evaluate(
-          `document.querySelector('.ant-drawer input[name="name"]').value`
-        ),
-        ''
-      )
-      await page.locator('.ant-drawer button:has-text("Отмена")').click()
-      await waitFor(`${route} === '/roles'`)
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Новая роль' })
+      ).toBeVisible()
+      expect(await evaluate('window.layoutTest.check().passed')).toBe(true)
+      const save = page.getByRole('button', {
+        name: 'Создать роль',
+        exact: true
+      })
+      await expect(save).toBeDisabled()
+      await expect(save).toBeInViewport()
+      await page
+        .getByRole('button', { name: 'К списку ролей', exact: true })
+        .click()
+      await expect(page.getByTestId('test-route')).toHaveText('/roles')
     })
+
   await check(
     'creation uses add permission while the viewed role remains read-only',
     async () => {
@@ -168,24 +141,24 @@ test('pages', async ({ page }) => {
         `window.layoutFixtures.grantedPermissions=['role_view','role_add']`
       )
       await show('/roles/1')
-      assert.equal(
-        await evaluate(
-          `document.querySelector('.roles-page input[name="name"]').disabled`
-        ),
-        true
-      )
-      await page.locator('button:has-text("Новая роль")').click()
-      await waitFor(`!!document.querySelector('.ant-drawer-open')`)
+      await expect(
+        page.locator('.roles-content input[name="name"]')
+      ).toBeDisabled()
       await page
-        .locator('.ant-drawer input[name="name"]')
+        .getByRole('button', { name: 'Новая роль', exact: false })
+        .click()
+      await expect(
+        page.locator('.roles-content input[name="name"]')
+      ).toBeEnabled()
+      await page
+        .locator('.roles-content input[name="name"]')
         .fill('Роль оператора')
-      assert.equal(
-        await evaluate(
-          `document.querySelector('.ant-drawer [data-cy="roles-content__header__save-button"]').disabled`
-        ),
-        false
-      )
-      await page.locator('.ant-drawer button:has-text("Отмена")').click()
+      await expect(
+        page.getByRole('button', { name: 'Создать роль', exact: true })
+      ).toBeEnabled()
+      await page
+        .getByRole('button', { name: 'К списку ролей', exact: true })
+        .click()
       await page.getByRole('button', { name: 'Выйти без сохранения' }).click()
       await evaluate('delete window.layoutFixtures.grantedPermissions')
     }

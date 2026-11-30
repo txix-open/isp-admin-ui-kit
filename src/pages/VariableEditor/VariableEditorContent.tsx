@@ -1,8 +1,10 @@
 import { message } from 'antd'
 import { AxiosError } from 'axios'
+import { useId } from 'react'
 import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router-dom'
 
+import EditorActions from '@components/EditorActions'
 import EntityFormModal from '@components/EntityFormModal'
 import VariableEditorForm from '@components/VariablesComponents/VariableEditorForm'
 import VariableEditorHeader from '@components/VariablesComponents/VariableEditorHeader'
@@ -28,6 +30,7 @@ const VariableEditorContent = ({
   variable?: VariableType
   onClose?: () => void
 }) => {
+  const formId = useId()
   const isNew = !variable
   const navigate = useNavigate()
   const { search } = useLocation()
@@ -88,6 +91,11 @@ const VariableEditorContent = ({
       })
   }
 
+  const goToList = () =>
+    draftGuard.requestLeave(() =>
+      navigate({ pathname: routePaths.variables, search })
+    )
+
   if (onClose)
     return (
       <EntityFormModal
@@ -111,8 +119,14 @@ const VariableEditorContent = ({
     )
 
   return (
-    <form className="variable-editor" onSubmit={handleSubmit(saveVariable)}>
+    <form
+      id={formId}
+      className="variable-editor"
+      onSubmit={handleSubmit(saveVariable)}
+    >
       <VariableEditorHeader
+        formId={formId}
+        onCancel={goToList}
         isNewVariable={isNew}
         isEditPermission={canSave}
         isDirty={isDirty}
@@ -126,6 +140,18 @@ const VariableEditorContent = ({
         isSaving={isSubmitting}
         typeWatch={watch('type')}
       />
+      {canSave && (
+        <EditorActions
+          footer
+          testId="variable-editor-footer__save-btn"
+          formId={formId}
+          submitText={isNew ? 'Создать переменную' : 'Сохранить изменения'}
+          compactSubmitText={isNew ? 'Создать' : 'Сохранить'}
+          disabled={!isDirty}
+          busy={isSubmitting}
+          onCancel={goToList}
+        />
+      )}
     </form>
   )
 }

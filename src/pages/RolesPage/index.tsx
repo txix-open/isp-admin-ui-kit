@@ -2,7 +2,12 @@ import { PlusOutlined } from '@ant-design/icons'
 import { Alert, Button, List, message, Result, Tooltip } from 'antd'
 import { Column, EmptyData, NoData } from 'isp-ui-kit'
 import { UseFormSetError } from 'react-hook-form'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import {
+  Navigate,
+  useNavigate,
+  useParams,
+  useSearchParams
+} from 'react-router-dom'
 
 import DownloadCsvButton from '@components/DownloadCsvButton'
 import PageLayout, { PageBackButton, PageLoading } from '@components/PageLayout'
@@ -25,14 +30,16 @@ import { routePaths } from '@routes/routePaths'
 
 import { NewRoleType, PermissionKeysType, RoleType } from '@type/roles.type'
 
-import CreateRoleDrawer from './CreateRoleDrawer'
 import './roles-page.scss'
 
 const RolesPage = () => {
   const { id: selectedItemId = '' } = useParams()
   const navigate = useNavigate()
   const { hasPermission } = useRole()
-  const isPageAvailable = hasPermission(PermissionKeysType.role_view)
+  const isNew = selectedItemId === 'new'
+  const isPageAvailable = hasPermission(
+    isNew ? PermissionKeysType.role_add : PermissionKeysType.role_view
+  )
   const [searchParams, setSearchParams] = useSearchParams()
   const dispatch = useAppDispatch()
   const searchValue = searchParams.get('search') || ''
@@ -42,7 +49,7 @@ const RolesPage = () => {
     skip: !isPageAvailable
   })
   const rolesQuery = roleApi.useGetAllRolesQuery(undefined, {
-    skip: !isPageAvailable
+    skip: !isPageAvailable || isNew
   })
   const permissionList = permissionsQuery.data ?? []
   const data = rolesQuery.data ?? []
@@ -57,10 +64,9 @@ const RolesPage = () => {
   const isFetching = permissionsQuery.isFetching || rolesQuery.isFetching
   const isError = permissionsQuery.isError || rolesQuery.isError
   const hasRequiredData =
-    permissionsQuery.data !== undefined && rolesQuery.data !== undefined
+    permissionsQuery.data !== undefined &&
+    (isNew || rolesQuery.data !== undefined)
 
-  const isNew = selectedItemId === 'new'
-  const isCreating = isNew || searchParams.get('create') === 'role'
   const selectedRoleId = isNew ? '' : selectedItemId
 
   const openRole = (id: string, replace = false): void => {
@@ -77,26 +83,11 @@ const RolesPage = () => {
   const setSelectedItemId = (id: string) => openRole(id)
   const goToList = () =>
     navigate({ pathname: routePaths.roles, search: searchParams.toString() })
-  const closeCreate = () => {
-    const params = new URLSearchParams(searchParams)
-    params.delete('create')
-    if (isNew)
-      navigate(
-        { pathname: routePaths.roles, search: params.toString() },
-        { replace: true }
-      )
-    else setSearchParams(params, { replace: true })
-  }
-
   const handleOnChangeSearchValue = (value: string): void => {
     setUrlValue(value, setSearchParams, 'search')
   }
 
-  const openCreate = () => {
-    const params = new URLSearchParams(searchParams)
-    params.set('create', 'role')
-    setSearchParams(params)
-  }
+  const openCreate = () => openRole('new')
 
   const handleUpdateRole = (
     formValue: RoleType | NewRoleType,
@@ -165,13 +156,34 @@ const RolesPage = () => {
     if (rolesQuery.isError) void rolesQuery.refetch()
   }
 
+  if (searchParams.get('create') === 'role') {
+    const params = new URLSearchParams(searchParams)
+    params.delete('create')
+    return (
+      <Navigate
+        replace
+        to={{ pathname: `${routePaths.roles}/new`, search: params.toString() }}
+      />
+    )
+  }
+
   if (!isPageAvailable) {
-    return <Result status="403" title="Нет доступа к ролям пользователей" />
+    return (
+      <PageLayout
+        title={isNew ? 'Новая роль' : 'Роли пользователей'}
+        context={isNew ? 'Создание роли' : 'Пользователи и роли'}
+      >
+        <Result status="403" title="Нет доступа к ролям пользователей" />
+      </PageLayout>
+    )
   }
 
   if (isLoading) {
     return (
-      <PageLayout title="Роли пользователей" context="Пользователи и роли">
+      <PageLayout
+        title={isNew ? 'Новая роль' : 'Роли пользователей'}
+        context={isNew ? 'Создание роли' : 'Пользователи и роли'}
+      >
         <PageLoading label="Загрузка ролей и прав" />
       </PageLayout>
     )
@@ -179,14 +191,34 @@ const RolesPage = () => {
 
   if (isError && !hasRequiredData) {
     return (
-      <Result
-        status="error"
-        title="Не удалось загрузить роли и права"
-        extra={
-          <Button type="primary" onClick={retryLoading} loading={isFetching}>
-            Повторить
-          </Button>
+      <PageLayout
+        title={isNew ? 'Новая роль' : 'Роли пользователей'}
+        context={isNew ? 'Создание роли' : 'Пользователи и роли'}
+        back={
+          <PageBackButton onClick={goToList}>К списку ролей</PageBackButton>
         }
+      >
+        <Result
+          status="error"
+          title="Не удалось загрузить роли и права"
+          extra={
+            <Button type="primary" onClick={retryLoading} loading={isFetching}>
+              Повторить
+            </Button>
+          }
+        />
+      </PageLayout>
+    )
+  }
+
+  if (isNew) {
+    return (
+      <RolesContent
+        standalone
+        title="Новая роль"
+        permissions={permissionList}
+        saveRole={handleCreateRole}
+        onCancel={goToList}
       />
     )
   }
@@ -231,6 +263,7 @@ const RolesPage = () => {
         saveRole={handleUpdateRole}
         permissions={permissionList}
         role={currentRole}
+        onCancel={goToList}
       />
     )
   }
@@ -317,16 +350,6 @@ const RolesPage = () => {
           {renderMainContent()}
         </div>
       </section>
-      {isAddRolePermissions ? (
-        <CreateRoleDrawer
-          open={isCreating}
-          onClose={closeCreate}
-          permissions={permissionList}
-          saveRole={handleCreateRole}
-        />
-      ) : (
-        isCreating && <Result status="403" title="Нет права создавать роли" />
-      )}
     </PageLayout>
   )
 }

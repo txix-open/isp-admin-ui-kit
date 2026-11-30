@@ -1,0 +1,41 @@
+.editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  &__compact-label,
+  &--footer {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    &--header {
+      display: none;
+    }
+
+    &--footer {
+      display: flex;
+      flex: none;
+      padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--ant-color-border-secondary);
+      background: var(--ant-color-bg-container);
+      box-shadow: 0 -4px 16px rgb(15 23 42 / 4%);
+      z-index: 1;
+
+      > .ant-btn {
+        min-width: 88px;
+        height: 40px;
+      }
+      > .ant-btn-primary {
+        flex: 1;
+      }
+    }
+
+    &__full-label {
+      display: none;
+    }
+    &__compact-label {
+      display: inline;
+    }
+  }
+}

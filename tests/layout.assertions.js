@@ -106,7 +106,7 @@ window.layoutTest.check = () => {
     )
   }
 
-  const role = document.querySelector('.roles-content')
+  const role = document.querySelector('.roles-content:not(.roles-content--standalone), .roles-content--standalone > .roles-content__body')
   const variable = document.querySelector('.variable-editor-form__fields')
   if (visible(variable)) {
     assert(
@@ -122,7 +122,9 @@ window.layoutTest.check = () => {
       document.querySelector('.variable-editor-header')
     )
     const save = document.querySelector(
-      '[data-testid="variable-editor-header__save-btn"]'
+      innerWidth < 768
+        ? '[data-testid="variable-editor-footer__save-btn"]'
+        : '[data-testid="variable-editor-header__save-btn"]'
     )
     if (save)
       assert(

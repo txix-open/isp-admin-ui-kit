@@ -3,8 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Alert, Button, Form, Input, Popconfirm, Space } from 'antd'
 import { useState } from 'react'
 
-import EntityDrawer from '@components/EntityDrawer'
-import PageLayout, { PageHeader } from '@components/PageLayout'
+import PageLayout, { PageBackButton } from '@components/PageLayout'
 import { TableActionButton, TableEmpty } from '@components/TableUI'
 import UnsavedChangesProvider from '@components/UnsavedChangesProvider'
 
@@ -58,17 +57,20 @@ function DeleteExample({ fail }: { fail: boolean }) {
   )
 }
 
-function DraftDrawer({ onClose }: { onClose: () => void }) {
+function DraftPage({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('')
   const guard = useUnsavedChanges({
     dirty: name !== '',
-    label: 'Новая роль',
-    overlay: true
+    label: 'Новая роль'
   })
   const close = () => guard.requestLeave(onClose)
   return (
-    <EntityDrawer title="Новая роль" open onClose={close}>
-      <PageHeader level={2} title="Новая роль" focusOnMount />
+    <PageLayout
+      title="Новая роль"
+      context="Создание роли"
+      focusOnMount
+      back={<PageBackButton onClick={close}>К списку ролей</PageBackButton>}
+    >
       <Form
         layout="vertical"
         style={{ padding: 16 }}
@@ -91,7 +93,7 @@ function DraftDrawer({ onClose }: { onClose: () => void }) {
           </Button>
         </Space>
       </Form>
-    </EntityDrawer>
+    </PageLayout>
   )
 }
 
@@ -99,19 +101,22 @@ function DraftExample() {
   const [open, setOpen] = useState(false)
   return (
     <UnsavedChangesProvider>
-      <PageLayout
-        title="Роли пользователей"
-        actions={
-          <Button type="primary" onClick={() => setOpen(true)}>
-            Новая роль
-          </Button>
-        }
-      >
-        <p>
-          Введите название в боковой панели, затем нажмите «Отмена» или Escape.
-        </p>
-        {open && <DraftDrawer onClose={() => setOpen(false)} />}
-      </PageLayout>
+      {open ? (
+        <DraftPage onClose={() => setOpen(false)} />
+      ) : (
+        <PageLayout
+          title="Роли пользователей"
+          actions={
+            <Button type="primary" onClick={() => setOpen(true)}>
+              Новая роль
+            </Button>
+          }
+        >
+          <p>
+            Откройте редактор, введите название и попробуйте вернуться к списку.
+          </p>
+        </PageLayout>
+      )}
     </UnsavedChangesProvider>
   )
 }
@@ -139,6 +144,6 @@ export const DeleteError: Story = {
   args: { fail: true }
 }
 export const UnsavedDraft: Story = {
-  name: 'Защита черновика в боковой панели',
+  name: 'Защита черновика на отдельном экране',
   render: () => <DraftExample />
 }

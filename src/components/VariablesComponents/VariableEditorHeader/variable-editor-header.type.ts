@@ -1,4 +1,6 @@
 export interface VariableEditorHeaderPropsType {
+  formId: string
+  onCancel: () => void
   title: string
   isNewVariable: boolean
   isLoading: boolean

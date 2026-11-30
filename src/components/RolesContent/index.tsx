@@ -1,13 +1,14 @@
-import { Button, message, Table, TableColumnType, TableProps } from 'antd'
+import { message, Table, TableColumnType, TableProps } from 'antd'
 import { FormInput } from 'isp-ui-kit'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 
 import { ValidationRules } from '@constants/form/validationRules'
 
 import AgreementModal from '@widgets/AgreementModal'
 
-import { PageHeader } from '@components/PageLayout'
+import EditorActions from '@components/EditorActions'
+import { PageBackButton, PageHeader } from '@components/PageLayout'
 import { RolesContentPropsType } from '@components/RolesContent/roles-content.type'
 
 import { hasRoleChanges } from '@utils/formChanges'
@@ -19,7 +20,6 @@ import useUnsavedChanges from '@hooks/useUnsavedChanges'
 import { PermissionKeysType, PermissionType, RoleType } from '@type/roles.type'
 
 import '../TableUI/table-ui.scss'
-
 import './roles-content.scss'
 
 const newRole: Partial<RoleType> = {
@@ -39,8 +39,10 @@ const RolesContent = ({
   saveRole,
   title = 'Роль пользователя',
   immutable = false,
-  onCancel
+  onCancel,
+  standalone = false
 }: RolesContentPropsType) => {
+  const formId = useId()
   const {
     control,
     formState: { defaultValues, isSubmitting },
@@ -61,11 +63,10 @@ const RolesContent = ({
   const isUpdateRole = hasPermission(PermissionKeysType.role_update)
   const isCreateRole = hasPermission(PermissionKeysType.role_add)
 
-  const isSaveBtnAvailable = role ? isUpdateRole : isCreateRole
+  const isSaveBtnAvailable = !immutable && (role ? isUpdateRole : isCreateRole)
   const draftGuard = useUnsavedChanges({
     dirty: hasChanges && isSaveBtnAvailable && !immutable,
     busy: isSubmitting,
-    overlay: !role && Boolean(onCancel),
     label: role ? `Роль «${role.name}»` : 'Новая роль'
   })
 
@@ -167,10 +168,14 @@ const RolesContent = ({
           onConfirm={confirmSave}
         />
       )}
-      <form className="roles-content" onSubmit={requestSave}>
+      <form
+        id={formId}
+        className={`roles-content${standalone ? ' roles-content--standalone' : ''}`}
+        onSubmit={requestSave}
+      >
         <PageHeader
           className="roles-content__header"
-          level={2}
+          level={standalone ? 1 : 2}
           focusOnMount
           title={role?.name || title}
           context={
@@ -180,63 +185,75 @@ const RolesContent = ({
                 : 'Просмотр роли'
               : 'Создание роли'
           }
+          back={
+            standalone && onCancel ? (
+              <PageBackButton
+                disabled={isSubmitting}
+                onClick={() => draftGuard.requestLeave(onCancel)}
+              >
+                К списку ролей
+              </PageBackButton>
+            ) : undefined
+          }
           description={
             !role
-              ? 'Роль ещё не создана. Заполните название и выберите права. Она появится в списке после подтверждения создания.'
+              ? 'Заполните название и выберите права. Роль появится после подтверждения создания.'
               : undefined
           }
           actions={
-            <>
-              {!role && onCancel && (
-                <Button
-                  data-cy="roles-content__cancel-create"
-                  onClick={() => draftGuard.requestLeave(onCancel)}
-                  disabled={isSubmitting}
-                >
-                  Отмена
-                </Button>
-              )}
-              {isSaveBtnAvailable && (
-                <Button
-                  disabled={!hasChanges || !isSaveBtnAvailable || isSubmitting}
-                  loading={isSubmitting}
-                  type="primary"
-                  data-cy="roles-content__header__save-button"
-                  htmlType="submit"
-                  className="roles-content__header__save-button"
-                >
-                  {role ? 'Сохранить изменения' : 'Создать роль'}
-                </Button>
-              )}
-            </>
+            isSaveBtnAvailable && (
+              <EditorActions
+                formId={formId}
+                submitText={role ? 'Сохранить изменения' : 'Создать роль'}
+                compactSubmitText={role ? 'Сохранить' : 'Создать'}
+                disabled={!hasChanges}
+                busy={isSubmitting}
+                onCancel={() => onCancel && draftGuard.requestLeave(onCancel)}
+                testId="roles-content__header__save-button"
+              />
+            )
           }
         />
-        <div className="roles-content__wrap-input">
-          <FormInput
-            data-cy="roles-content__input__name"
-            rules={{ required: ValidationRules.required }}
-            label="Наименование&nbsp;роли"
-            name="name"
-            control={control}
-            disabled={!isSaveBtnAvailable || isSubmitting}
-          />
-          <FormInput
-            data-cy="roles-content__input__external-group"
-            label="Группы ФРИИПа"
-            name="externalGroup"
-            control={control}
-            disabled={!isSaveBtnAvailable || isSubmitting}
-          />
-        </div>
-        <div className="roles-content__permissions">
-          <div className="roles-content__permissions__header">
-            <h3>Права доступа</h3>
-            <span role="status">
-              Выбрано: {values.permissions?.length ?? 0}
-            </span>
+        <div className="roles-content__body">
+          <div className="roles-content__wrap-input">
+            <FormInput
+              data-cy="roles-content__input__name"
+              rules={{ required: ValidationRules.required }}
+              label="Наименование&nbsp;роли"
+              name="name"
+              control={control}
+              disabled={!isSaveBtnAvailable || isSubmitting}
+            />
+            <FormInput
+              data-cy="roles-content__input__external-group"
+              label="Группы ФРИИПа"
+              name="externalGroup"
+              control={control}
+              disabled={!isSaveBtnAvailable || isSubmitting}
+            />
           </div>
-          {renderFormTable()}
+          <div className="roles-content__permissions">
+            <div className="roles-content__permissions__header">
+              <h3>Права доступа</h3>
+              <span role="status">
+                Выбрано: {values.permissions?.length ?? 0}
+              </span>
+            </div>
+            {renderFormTable()}
+          </div>
         </div>
+        {isSaveBtnAvailable && onCancel && (
+          <EditorActions
+            footer
+            formId={formId}
+            submitText={role ? 'Сохранить изменения' : 'Создать роль'}
+            compactSubmitText={role ? 'Сохранить' : 'Создать'}
+            disabled={!hasChanges}
+            busy={isSubmitting}
+            onCancel={() => draftGuard.requestLeave(onCancel)}
+            testId="roles-content__footer__save-button"
+          />
+        )}
       </form>
     </>
   )
