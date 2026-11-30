@@ -20,6 +20,15 @@ const dependencyNames = new Set([
 ])
 const buildSourceMap = process.env.BUILD_SOURCEMAP !== 'false'
 
+// PostCSS injects styles from JavaScript. Keep those chunks identifiable so
+// consumers preserve their side effects when removing unused modules.
+const chunkFileNames = (format) => (chunk) => {
+  const containsStyles = chunk.moduleIds.some((id) =>
+    /\.(css|s[ac]ss)(?:\?|$)/.test(id)
+  )
+  return `${format}/${containsStyles ? 'styles' : 'chunks'}/[name]-[hash].js`
+}
+
 const isExternal = (id) => {
   if (id.startsWith('.') || id.startsWith('/')) {
     return false
@@ -48,7 +57,7 @@ export default [
         format: 'cjs',
         sourcemap: buildSourceMap,
         entryFileNames: 'cjs/[name].js',
-        chunkFileNames: 'cjs/chunks/[name]-[hash].js',
+        chunkFileNames: chunkFileNames('cjs'),
         exports: 'named'
       },
       {
@@ -56,7 +65,7 @@ export default [
         format: 'esm',
         sourcemap: buildSourceMap,
         entryFileNames: 'esm/[name].js',
-        chunkFileNames: 'esm/chunks/[name]-[hash].js'
+        chunkFileNames: chunkFileNames('esm')
       }
     ],
     external: isExternal,
