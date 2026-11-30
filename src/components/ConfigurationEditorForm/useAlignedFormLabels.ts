@@ -2,7 +2,7 @@ import { RefObject, useLayoutEffect } from 'react'
 
 /** Aligns controls by the tallest natural label in each grid row, including multiline labels. */
 const useAlignedFormLabels = (
-  gridRef: RefObject<HTMLDivElement>,
+  gridRef: RefObject<HTMLDivElement | null>,
   properties: unknown
 ) => {
   useLayoutEffect(() => {

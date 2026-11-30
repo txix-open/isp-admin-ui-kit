@@ -5,7 +5,7 @@ const MERMAID_START_PATTERN =
   /^(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|stateDiagram-v2|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|requirementDiagram|C4Context)\b/
 
 export const useRedocEnhancements = (
-  contentRef: RefObject<HTMLDivElement>,
+  contentRef: RefObject<HTMLDivElement | null>,
   parsedSpec: object | null,
   isDark: boolean
 ) => {
