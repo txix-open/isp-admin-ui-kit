@@ -6,24 +6,14 @@ import {
   ReloadOutlined,
   UnlockOutlined
 } from '@ant-design/icons'
-import {
-  Alert,
-  Button,
-  message,
-  Popconfirm,
-  Result,
-  Table,
-  Tooltip
-} from 'antd'
+import { Alert, Button, message, Popconfirm, Table, Tooltip } from 'antd'
 import { ColumnsType } from 'antd/es/table'
-import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { getColumnSearchProps } from '@components/ColumnSearch'
 import TableSearchControls from '@components/ColumnSearch/TableSearchControls'
 import { highlightSearchMatch } from '@components/ColumnSearch/highlightSearchMatch'
 import DownloadCsvButton from '@components/DownloadCsvButton'
-import EntityDrawer from '@components/EntityDrawer'
 import PageLayout, { PageAccessDenied } from '@components/PageLayout'
 import {
   TableActionButton,
@@ -33,8 +23,6 @@ import {
   TableStatus
 } from '@components/TableUI'
 import { useCompactTable } from '@components/TableUI/useCompactTable'
-
-import UserEditorForm from '@pages/UserEditor/UserEditorForm'
 
 import { notifyApiError } from '@utils/apiErrorNotifications'
 import {
@@ -88,23 +76,11 @@ const UsersPage = () => {
   const isActionPending = blockState.isLoading || deleteState.isLoading
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [isCreatingUser, setIsCreatingUser] = useState(false)
-  const createOpen = searchParams.get('create') === 'user'
-  const closeCreate = () =>
-    setSearchParams(
-      (current) => {
-        const next = new URLSearchParams(current)
-        next.delete('create')
-        return next
-      },
-      { replace: true }
-    )
-  const openCreate = () =>
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current)
-      next.set('create', 'user')
-      return next
-    })
+  const openCreate = () => {
+    const params = new URLSearchParams(searchParams)
+    params.delete('create')
+    navigate({ pathname: `${routePaths.users}/new`, search: params.toString() })
+  }
   const filters = readUserFilters(searchParams)
   const filteredUsers = filterUsers(allUsers, filters)
   const currentPage = getUsersPage(searchParams, filteredUsers.length, pageSize)
@@ -208,6 +184,17 @@ const UsersPage = () => {
           />
         </Tooltip>
       </Popconfirm>
+    )
+  }
+
+  if (searchParams.get('create') === 'user') {
+    const params = new URLSearchParams(searchParams)
+    params.delete('create')
+    return (
+      <Navigate
+        replace
+        to={{ pathname: `${routePaths.users}/new`, search: params.toString() }}
+      />
     )
   }
 
@@ -561,44 +548,6 @@ const UsersPage = () => {
             )}
         />
       </div>
-      {hasCreateUserPermission && createOpen && (
-        <EntityDrawer
-          title="Новый пользователь"
-          open={createOpen}
-          busy={isCreatingUser}
-          onClose={closeCreate}
-        >
-          {rolesQuery.isError && !rolesQuery.data ? (
-            <Result
-              status="error"
-              title="Не удалось загрузить роли"
-              extra={
-                <>
-                  <Button onClick={closeCreate}>Отмена</Button>
-                  <Button
-                    onClick={() => rolesQuery.refetch()}
-                    loading={rolesQuery.isFetching}
-                  >
-                    Повторить
-                  </Button>
-                </>
-              }
-            />
-          ) : rolesQuery.isLoading ? (
-            <div>
-              <Button onClick={closeCreate}>Отмена</Button>
-              <p role="status">Загрузка ролей…</p>
-            </div>
-          ) : (
-            <UserEditorForm
-              roles={roles}
-              onCancel={closeCreate}
-              onCreated={closeCreate}
-              onSavingChange={setIsCreatingUser}
-            />
-          )}
-        </EntityDrawer>
-      )}
     </PageLayout>
   )
 }

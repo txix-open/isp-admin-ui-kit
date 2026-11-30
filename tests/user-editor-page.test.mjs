@@ -1,7 +1,7 @@
+import { test } from '@playwright/test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { test } from '@playwright/test'
 import { runInThisContext } from 'node:vm'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -74,6 +74,9 @@ function renderEditor({
       useNavigate: () => (target) => calls.navigations.push(target)
     },
     '@components/PageLayout': {
+      default: ({ children }) => React.createElement('section', null, children),
+      PageBackButton: ({ children }) =>
+        React.createElement('button', null, children),
       PageLoading: ({ label }) =>
         React.createElement('div', { role: 'status' }, label)
     },

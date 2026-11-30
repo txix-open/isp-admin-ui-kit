@@ -37,7 +37,7 @@ const routes = [
   ['/users/new', 'Новый пользователь'],
   ['/roles', 'Роли пользователей'],
   ['/roles/1', 'Роли пользователей'],
-  ['/roles/new', 'Роли пользователей'],
+  ['/roles/new', 'Новая роль'],
   ['/application_groups', 'Приложения и группы'],
   ['/application_groups/1', 'Приложения и группы'],
   ['/application_groups/1/application', 'Приложения и группы'],
@@ -511,7 +511,7 @@ for (const [path, field, value, mutation, fieldName, destination] of [
     'Обновлённое имя',
     'updateUser',
     'firstName',
-    '/users'
+    '/users/7'
   ],
   [
     '/variables/APP_TIMEOUT?name=APP',

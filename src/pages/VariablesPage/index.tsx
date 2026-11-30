@@ -1,5 +1,7 @@
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import { Alert, Button, message } from 'antd'
+import { useEffect, useRef } from 'react'
+import type { ComponentRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import PageLayout, { PageAccessDenied } from '@components/PageLayout'
@@ -25,6 +27,14 @@ const VariablesPage = () => {
   })
   const [removeVariable, removeState] = variablesApi.useDeleteVariableMutation()
   const [params, setParams] = useSearchParams()
+  const createOpen = params.get('create') === 'variable'
+  const createButton = useRef<ComponentRef<typeof Button>>(null)
+  const wasCreating = useRef(createOpen)
+  useEffect(() => {
+    if (wasCreating.current && !createOpen)
+      createButton.current?.focus({ preventScroll: true })
+    wasCreating.current = createOpen
+  }, [createOpen])
   const closeCreate = () =>
     setParams(
       (current) => {
@@ -71,6 +81,7 @@ const VariablesPage = () => {
           </Button>
           {canAdd && (
             <Button
+              ref={createButton}
               data-testid="variables-page__header__addButton"
               type="primary"
               icon={<PlusOutlined />}
@@ -113,9 +124,7 @@ const VariablesPage = () => {
         }
         onRemoveVariable={handleRemove}
       />
-      {canAdd && params.get('create') === 'variable' && (
-        <VariableEditorContent onClose={closeCreate} />
-      )}
+      {canAdd && createOpen && <VariableEditorContent onClose={closeCreate} />}
     </PageLayout>
   )
 }

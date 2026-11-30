@@ -241,3 +241,9 @@
 .site-layout__content > .page-loading {
   min-height: 100%;
 }
+
+@media (max-width: 767px) {
+  .page-header__actions:has(> .editor-actions--header) {
+    display: none;
+  }
+}

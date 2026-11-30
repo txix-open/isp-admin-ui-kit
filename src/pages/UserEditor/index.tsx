@@ -1,7 +1,7 @@
 import { Alert, Button, Result } from 'antd'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 
-import { PageLoading } from '@components/PageLayout'
+import PageLayout, { PageBackButton, PageLoading } from '@components/PageLayout'
 
 import useRole from '@hooks/useRole'
 
@@ -24,9 +24,10 @@ const UserEditor = () => {
     isNew ? PermissionKeysType.user_create : PermissionKeysType.user_view
   )
 
-  const usersQuery = userServiceApi.useGetAllUsersQuery(undefined, {
-    skip: isNew || !canAccess
-  })
+  const usersQuery = userServiceApi.useGetAllUsersQuery(
+    { query: { id: Number(id) } },
+    { skip: isNew || !canAccess }
+  )
   const rolesQuery = roleApi.useGetAllRolesQuery(undefined, {
     skip: !canAccess
   })
@@ -43,16 +44,30 @@ const UserEditor = () => {
     if (!isNew && usersQuery.isError) void usersQuery.refetch()
   }
 
+  const unavailable = (content: React.ReactNode) => (
+    <PageLayout
+      title={isNew ? 'Новый пользователь' : 'Пользователь'}
+      context={isNew ? 'Создание пользователя' : 'Пользователи и роли'}
+      back={
+        <PageBackButton onClick={goToUsers}>К пользователям</PageBackButton>
+      }
+    >
+      {content}
+    </PageLayout>
+  )
+
   if (!canAccess) {
-    return <Result status="403" title="Нет доступа к этой странице" />
+    return unavailable(
+      <Result status="403" title="Нет доступа к этой странице" />
+    )
   }
 
   if (isLoading) {
-    return <PageLoading label="Загрузка пользователя и ролей" />
+    return unavailable(<PageLoading label="Загрузка пользователя и ролей" />)
   }
 
   if (isError && !hasRequiredData) {
-    return (
+    return unavailable(
       <Result
         status="error"
         title="Не удалось загрузить данные редактора"
@@ -75,7 +90,7 @@ const UserEditor = () => {
   }
 
   if (!isNew && !user) {
-    return (
+    return unavailable(
       <Result
         status="404"
         title="Пользователь не найден в доступном списке"

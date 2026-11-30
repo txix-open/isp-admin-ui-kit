@@ -1,3 +1,5 @@
+@use '../EntityFormModal/entity-fields' as *;
+
 .roles-content {
   display: flex;
   flex-direction: column;
@@ -11,6 +13,7 @@
   overflow: auto;
 
   &__wrap-input {
+    @include stable-entity-fields;
     padding: 16px;
     display: grid;
     flex: none;
@@ -55,6 +58,49 @@
     &__wrap-input {
       grid-template-columns: minmax(0, 1fr);
       gap: 0;
+    }
+  }
+}
+
+.roles-content {
+  overflow: hidden;
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  &--standalone {
+    height: 100%;
+    max-width: none;
+    padding: 0;
+
+    > .roles-content__body {
+      width: calc(100% - 48px);
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 24px;
+      border: 1px solid var(--ant-color-border-secondary);
+      border-radius: var(--admin-panel-radius, 16px);
+      background: var(--ant-color-bg-container);
+    }
+  }
+
+  @media (max-width: 767px) {
+    &--standalone {
+      padding: 0;
+      > .roles-content__body {
+        width: calc(100% - 32px);
+        margin: 16px auto;
+        padding: 16px;
+      }
+    }
+
+    &:not(&--standalone) > .editor-actions--footer {
+      margin: 0 -16px -16px;
     }
   }
 }
