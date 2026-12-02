@@ -157,6 +157,14 @@ test('password login restores the protected URL and logout clears the session', 
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem('prevRoute')))
     .toBe('/profile?from=offline')
+  await expect(page.locator('#login-email')).toHaveAttribute(
+    'autocomplete',
+    'username'
+  )
+  await expect(page.locator('#login-password')).toHaveAttribute(
+    'autocomplete',
+    'current-password'
+  )
   await page.locator('#login-email').fill('operator')
   await page.locator('#login-password').fill('fixture-password')
   await page.getByRole('button', { name: /Войти$/ }).click()

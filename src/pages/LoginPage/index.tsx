@@ -121,6 +121,7 @@ const LoginPage = () => {
           control={control}
           name="email"
           id="login-email"
+          autoComplete="username"
           label="Логин"
           size="large"
           disabled={isLoading}
@@ -131,6 +132,7 @@ const LoginPage = () => {
           control={control}
           name="password"
           id="login-password"
+          autoComplete={true}
           label="Пароль"
           size="large"
           disabled={isLoading}
