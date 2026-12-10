@@ -7,23 +7,8 @@ import {
   SunOutlined,
   UserOutlined
 } from '@ant-design/icons'
-import {
-  Avatar,
-  Button,
-  Input,
-  Popconfirm,
-  Segmented,
-  Spin,
-  Tag,
-  theme
-} from 'antd'
-import {
-  CSSProperties,
-  ReactNode,
-  useContext,
-  useEffect,
-  useState
-} from 'react'
+import { Avatar, Button, Input, Popconfirm, Segmented, Tag, theme } from 'antd'
+import { CSSProperties, useContext, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import ChangePasswordModal from '@components/ChangePasswordModal'
@@ -32,14 +17,13 @@ import { useAppSelector } from '@hooks/redux'
 import useLogout from '@hooks/useLogout'
 import useRole from '@hooks/useRole'
 
-import userServiceApi from '@services/userService'
-
 import { Context } from '@stores/index'
 
 import { routePaths } from '@routes/routePaths'
 
 import { PermissionKeysType } from '@type/roles.type'
 
+import { highlightPermission } from './permissionUtils'
 import './profile-page.scss'
 
 const ProfilePage = () => {
@@ -84,48 +68,14 @@ const ProfilePage = () => {
   const roles: string[] = Array.isArray(profile.roleNames)
     ? profile.roleNames
     : []
-  const {
-    data: permissionCatalog,
-    isLoading: isPermissionCatalogLoading,
-    isError: isPermissionCatalogError
-  } = userServiceApi.useGetAllPermissionsQuery()
-  const knownPermissions = new Set<string>(
-    permissionCatalog?.map(({ key }) => key)
-  )
   const permissions: string[] = Array.isArray(profile.permissions)
-    ? profile.permissions.filter((permission: string) =>
-        knownPermissions.has(permission)
-      )
+    ? profile.permissions
     : []
 
   const permissionQuery = permissionSearch.trim().toLowerCase()
   const filteredPermissions = permissions.filter((permission) =>
     permission.toLowerCase().includes(permissionQuery)
   )
-
-  const highlightPermission = (permission: string) => {
-    if (!permissionQuery) return permission
-
-    const parts: ReactNode[] = []
-    const normalizedPermission = permission.toLowerCase()
-    let start = 0
-    let match = normalizedPermission.indexOf(permissionQuery)
-
-    while (match !== -1) {
-      parts.push(permission.slice(start, match))
-      const end = match + permissionQuery.length
-      parts.push(
-        <mark key={match} className="profile-page__search-match">
-          {permission.slice(match, end)}
-        </mark>
-      )
-      start = end
-      match = normalizedPermission.indexOf(permissionQuery, start)
-    }
-
-    parts.push(permission.slice(start))
-    return parts
-  }
 
   useEffect(() => {
     if (!role) {
@@ -303,17 +253,15 @@ const ProfilePage = () => {
                 role="status"
                 aria-live="polite"
               >
-                {!isPermissionCatalogLoading &&
-                  !isPermissionCatalogError &&
-                  (permissionQuery
-                    ? `${filteredPermissions.length} из ${permissions.length}`
-                    : permissions.length)}
+                {permissionQuery
+                  ? `${filteredPermissions.length} из ${permissions.length}`
+                  : permissions.length}
               </span>
             </div>
             <p className="profile-page__muted">
               Разрешения, назначенные вашей учётной записи
             </p>
-            {!isPermissionCatalogError && permissions.length > 0 && (
+            {permissions.length > 0 && (
               <Input
                 className="profile-page__permission-search"
                 aria-label="Поиск по разрешениям"
@@ -324,17 +272,11 @@ const ProfilePage = () => {
                 onChange={(event) => setPermissionSearch(event.target.value)}
               />
             )}
-            {isPermissionCatalogLoading ? (
-              <Spin size="small" />
-            ) : isPermissionCatalogError ? (
-              <p className="profile-page__empty">
-                Не удалось загрузить список разрешений
-              </p>
-            ) : filteredPermissions.length > 0 ? (
+            {filteredPermissions.length > 0 ? (
               <ul className="profile-page__permission-list">
                 {filteredPermissions.map((permission, index) => (
                   <li key={`${permission}-${index}`}>
-                    {highlightPermission(permission)}
+                    {highlightPermission(permission, permissionQuery)}
                   </li>
                 ))}
               </ul>

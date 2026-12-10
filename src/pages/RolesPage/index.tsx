@@ -48,6 +48,7 @@ const RolesPage = () => {
   const [removeRole] = roleApi.useRemoveRoleMutation()
 
   const isPageAvailable = hasPermission(PermissionKeysType.role_view)
+  const isUpdateRolePermissions = hasPermission(PermissionKeysType.role_update)
   const isAddRolePermissions = hasPermission(PermissionKeysType.role_add)
   const isRemoveRolePermissions = hasPermission(PermissionKeysType.role_delete)
   const isLoading = isPermissionLoading || isRolesLoading
@@ -93,6 +94,11 @@ const RolesPage = () => {
     formValue: RoleType | NewRoleType,
     setError: UseFormSetError<RoleType>
   ) => {
+    if (!isUpdateRolePermissions) {
+      message.error('Недостаточно прав для сохранения роли')
+      return
+    }
+
     updateRole(formValue as RoleType)
       .unwrap()
       .then(() => {
@@ -162,8 +168,11 @@ const RolesPage = () => {
 
   const renderMainContent = () => {
     if (isNew) {
+      if (!isAddRolePermissions) return <NoData />
+
       return (
         <RolesContent
+          canSaveRole={isAddRolePermissions}
           saveRole={handleCreateRole}
           permissions={permissionList}
           title="Добавить"
@@ -182,6 +191,7 @@ const RolesPage = () => {
     return (
       <RolesContent
         immutable={currentRole.immutable}
+        canSaveRole={isUpdateRolePermissions}
         saveRole={handleUpdateRole}
         permissions={permissionList}
         role={currentRole}
