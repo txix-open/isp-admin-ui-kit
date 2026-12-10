@@ -2,7 +2,6 @@ import { Divider, message, Table, TableColumnType, TableProps } from 'antd'
 import { FormInput } from 'isp-ui-kit'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import { useParams } from 'react-router-dom'
 
 import { ValidationRules } from '@constants/form/validationRules'
 
@@ -13,9 +12,8 @@ import AgreementModal from '@widgets/AgreementModal'
 import { RolesContentPropsType } from '@components/RolesContent/roles-content.type'
 
 import { useColumnSearch } from '@hooks/useColumnsSearch'
-import useRole from '@hooks/useRole'
 
-import { PermissionKeysType, PermissionType, RoleType } from '@type/roles.type'
+import { PermissionType, RoleType } from '@type/roles.type'
 
 import './roles-content.scss'
 
@@ -34,6 +32,7 @@ const RolesContent = ({
   role,
   permissions,
   saveRole,
+  canSaveRole,
   title = 'Редактировать',
   immutable = false
 }: RolesContentPropsType) => {
@@ -47,18 +46,10 @@ const RolesContent = ({
     defaultValues: role,
     mode: 'onChange'
   })
-  const { hasPermission } = useRole()
   const { getColumnSearchProps } = useColumnSearch<PermissionType>()
-  const { id: selectedItemId } = useParams()
 
   const [openModal, setOpenModal] = useState<boolean>(false)
   const [filteredInfo, setFilteredInfo] = useState<PermissionTableFilters>({})
-  const isUpdateRole = hasPermission(PermissionKeysType.role_update)
-  const isCreateRole = hasPermission(PermissionKeysType.role_add)
-
-  const isSaveBtnAvailable =
-    selectedItemId === 'new' ? isCreateRole : isUpdateRole
-
   useEffect(() => {
     if (!role) {
       reset(newRole)
@@ -68,6 +59,11 @@ const RolesContent = ({
   }, [role])
 
   const handleSubmitForm = (changeMessage: string) => {
+    if (!canSaveRole) {
+      message.error('Недостаточно прав для сохранения роли')
+      return
+    }
+
     if (!changeMessage) {
       message.error('Поле не может быть пустым')
       return
@@ -116,7 +112,7 @@ const RolesContent = ({
               onChange(selectedRowKeys)
             },
             getCheckboxProps: () => ({
-              disabled: immutable
+              disabled: immutable || !canSaveRole
             })
           }}
         />
@@ -146,7 +142,7 @@ const RolesContent = ({
             {title}
           </h2>
           <SaveButton
-            disabled={!isDirty || !isSaveBtnAvailable}
+            disabled={!isDirty || !canSaveRole}
             type="primary"
             data-cy="roles-content__header__save-button"
             onClick={() => setOpenModal(true)}
@@ -158,12 +154,14 @@ const RolesContent = ({
           <FormInput
             data-cy="roles-content__input__name"
             rules={{ required: ValidationRules.required }}
+            disabled={!canSaveRole}
             label="Наименование&nbsp;роли"
             name="name"
             control={control}
           />
           <FormInput
             data-cy="roles-content__input__external-group"
+            disabled={!canSaveRole}
             label="Группы ФРИИПа"
             name="externalGroup"
             control={control}

@@ -6,6 +6,7 @@ export interface RolesContentPropsType {
   role?: Partial<RoleType>
   title?: string
   immutable?: boolean
+  canSaveRole: boolean
   permissions: PermissionType[]
   saveRole: (
     formValue: RoleType | NewRoleType,
