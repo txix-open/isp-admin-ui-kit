@@ -43,7 +43,7 @@ const routes = [
   ['/application_groups/1/application', 'Приложения и группы'],
   ['/application_groups/1/application/101', 'Приложения и группы'],
   ['/sessions', 'Пользовательские сессии'],
-  ['/security_logs', 'Журнал событий'],
+  ['/security_logs', 'Просмотр журналов ИБ'],
   ['/app_access', 'Доступы приложений'],
   ['/modules', 'Модули'],
   ['/modules/1/configurations', 'Модули'],
@@ -215,20 +215,49 @@ test('OAuth provider error offers a return to login without exchanging a code', 
   await expect(page.getByTestId('test-route')).toHaveText('/login')
 })
 
-test('profile filters permissions and changes the theme', async ({ page }) => {
+test('profile shows all own permissions and changes the theme', async ({
+  page
+}) => {
   await page.evaluate(() => {
+    // Без role_view: просмотр собственных разрешений не ограничивается.
+    window.layoutFixtures.grantedPermissions = [
+      'profile_view',
+      'profile_change_password'
+    ]
     window.layoutFixtures.profile = {
       firstName: 'Тест',
-      permissions: ['module_view', 'profile_view'],
+      // Разрешение вне общего каталога тоже должно отображаться.
+      permissions: ['module_view', 'profile_view', 'custom_scope_read'],
       roleNames: ['Оператор']
     }
+    window.layoutFixtures.queryCalls = []
   })
   await openRoute(page, '/profile', 'Профиль')
-  await page
-    .getByRole('textbox', { name: 'Поиск по разрешениям' })
-    .fill('module')
+  await expect(page.locator('.profile-page__permission-list li')).toHaveText([
+    'module_view',
+    'profile_view',
+    'custom_scope_read'
+  ])
+  await expect(
+    page.locator('.profile-page__permissions .profile-page__count')
+  ).toHaveText('3')
+  expect(
+    await page.evaluate(() =>
+      window.layoutFixtures.queryCalls.some(
+        (call) => call.service === 'permissions'
+      )
+    )
+  ).toBe(false)
+  const search = page.getByRole('textbox', { name: 'Поиск по разрешениям' })
+  await search.fill('module')
   await expect(page.locator('.profile-page__permission-list li')).toHaveText([
     'module_view'
+  ])
+  await expect(
+    page.locator('.profile-page__permissions .profile-page__count')
+  ).toHaveText('1 из 3')
+  await expect(page.locator('.profile-page__permission-list mark')).toHaveText([
+    'module'
   ])
   await page.locator('.theme-item').click()
   await expect

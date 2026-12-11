@@ -4,8 +4,8 @@ import {
   SearchOutlined,
   UserOutlined
 } from '@ant-design/icons'
-import { Avatar, Button, Input, Spin, Tag, theme } from 'antd'
-import { CSSProperties, ReactNode, useContext, useState } from 'react'
+import { Avatar, Button, Input, Tag, theme } from 'antd'
+import { CSSProperties, useContext, useState } from 'react'
 
 import ChangePasswordModal from '@components/ChangePasswordModal'
 import { PageAccessDenied, PageHeader } from '@components/PageLayout'
@@ -60,6 +60,7 @@ const ProfilePage = () => {
   const roles: string[] = Array.isArray(profile.roleNames)
     ? profile.roleNames
     : []
+  // Показываем все разрешения из профиля без запроса общего каталога.
   const permissions: string[] = Array.isArray(profile.permissions)
     ? profile.permissions
     : []
@@ -68,30 +69,6 @@ const ProfilePage = () => {
   const filteredPermissions = permissions.filter((permission) =>
     permission.toLowerCase().includes(permissionQuery)
   )
-
-  const highlightPermission = (permission: string) => {
-    if (!permissionQuery) return permission
-
-    const parts: ReactNode[] = []
-    const normalizedPermission = permission.toLowerCase()
-    let start = 0
-    let match = normalizedPermission.indexOf(permissionQuery)
-
-    while (match !== -1) {
-      parts.push(permission.slice(start, match))
-      const end = match + permissionQuery.length
-      parts.push(
-        <mark key={match} className="profile-page__search-match">
-          {permission.slice(match, end)}
-        </mark>
-      )
-      start = end
-      match = normalizedPermission.indexOf(permissionQuery, start)
-    }
-
-    parts.push(permission.slice(start))
-    return parts
-  }
 
   if (!isPageAvailable) return <PageAccessDenied title="Профиль" />
 
