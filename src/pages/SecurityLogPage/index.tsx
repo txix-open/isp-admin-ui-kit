@@ -107,13 +107,16 @@ const SecurityLogPage = () => {
 
   if (!canView)
     return (
-      <PageAccessDenied title="Журнал событий" context="Пользователи и роли" />
+      <PageAccessDenied
+        title="Просмотр журналов ИБ"
+        context="Пользователи и роли"
+      />
     )
 
   return (
     <PageLayout
       className="security-log-page"
-      title="Журнал событий"
+      title="Просмотр журналов ИБ"
       context="Пользователи и роли"
       actions={
         <>
@@ -127,7 +130,7 @@ const SecurityLogPage = () => {
           <DownloadCsvButton
             type="log"
             params={tableSearch.searchParams}
-            disabled={query.isFetching || query.isError || !data?.items.length}
+            disabled={query.isFetching || query.isError || !data?.totalCount}
           />
         </>
       }
@@ -170,7 +173,7 @@ const SecurityLogPage = () => {
       <TableSearchControls
         query={tableSearch.query}
         order={tableSearch.order}
-        columns={tableSearch.applyToColumns(columns)}
+        columns={columns}
         options={{
           userId: (usersQuery.data ?? []).map((user) => ({
             value: user.id,

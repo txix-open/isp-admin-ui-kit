@@ -211,6 +211,35 @@ test('CSV export is a secondary header action on all four screens', async ({
       await search.clear()
       await expect(button).toBeEnabled()
     }
+    if (type === 'role') {
+      const search = page.getByPlaceholder('Введите имя или id')
+      await search.fill('Оператор')
+      await expect(button).toBeDisabled()
+      await expect(
+        page.getByText('Для выгрузки CSV снимите поиск и сортировку списка.')
+      ).toBeVisible()
+      const reset = page.getByRole('button', {
+        name: 'Сбросить всё',
+        exact: true
+      })
+      await expect(reset).toBeVisible()
+      await page.getByRole('combobox', { name: 'Поле сортировки' }).click()
+      await page
+        .locator('.ant-select-dropdown .ant-select-item-option')
+        .filter({ hasText: 'Идентификатор' })
+        .click()
+      await expect(button).toBeDisabled()
+      expect(await page.evaluate(() => window.layoutTest.check().passed)).toBe(
+        true
+      )
+      await reset.click()
+      await expect(search).toHaveValue('')
+      await expect(page.getByTestId('test-route')).toHaveAttribute(
+        'data-search',
+        ''
+      )
+      await expect(button).toBeEnabled()
+    }
     expect(await page.evaluate(() => window.layoutTest.check().passed)).toBe(
       true
     )

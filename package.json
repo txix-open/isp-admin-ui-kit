@@ -94,7 +94,7 @@
     "eslint-plugin-react": "^7.37.5",
     "globals": "^17.14.0",
     "husky": "^9.1.7",
-    "isp-ui-kit": "git+ssh://git@gitlab.txix.ru/isp/isp-ui-kit.git#3a8b1a1924d82747518c4c81e48cd16e62a1f6eb",
+    "isp-ui-kit": "git+ssh://git@gitlab.txix.ru/isp/isp-ui-kit.git#5fa7f4f4562eca0f4636fe8eb27567a35db9859a",
     "prettier": "^3.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

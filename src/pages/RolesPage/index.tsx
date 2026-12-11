@@ -1,4 +1,4 @@
-import { PlusOutlined } from '@ant-design/icons'
+import { ClearOutlined, PlusOutlined } from '@ant-design/icons'
 import { Alert, Button, List, message, Result, Tooltip } from 'antd'
 import { Column, EmptyData, NoData } from 'isp-ui-kit'
 import { UseFormSetError } from 'react-hook-form'
@@ -84,6 +84,21 @@ const RolesPage = () => {
     navigate({ pathname: routePaths.roles, search: searchParams.toString() })
   const handleOnChangeSearchValue = (value: string): void => {
     setUrlValue(value, setSearchParams, 'search')
+  }
+
+  // Поиск и сортировка применяются к загруженному списку ролей.
+  const hasListConditions = Boolean(searchValue || sortValue || directionValue)
+  const resetListConditions = (): void => {
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev)
+        params.delete('search')
+        params.delete('sort')
+        params.delete('direction')
+        return params
+      },
+      { replace: true }
+    )
   }
 
   const openCreate = () => openRole('new')
@@ -268,7 +283,6 @@ const RolesPage = () => {
       <RolesContent
         key={selectedRoleId}
         immutable={currentRole.immutable}
-        canSaveRole={isUpdateRolePermissions}
         saveRole={handleUpdateRole}
         permissions={permissionList}
         role={currentRole}
@@ -288,7 +302,10 @@ const RolesPage = () => {
           <DownloadCsvButton
             type="role"
             disabled={
-              rolesQuery.isFetching || rolesQuery.isError || data.length === 0
+              hasListConditions ||
+              rolesQuery.isFetching ||
+              rolesQuery.isError ||
+              data.length === 0
             }
           />
           {isAddRolePermissions && (
@@ -299,6 +316,11 @@ const RolesPage = () => {
         </>
       }
     >
+      {hasListConditions && (
+        <p className="page-layout__summary">
+          Для выгрузки CSV снимите поиск и сортировку списка.
+        </p>
+      )}
       <section className="roles-page" data-selected={Boolean(selectedRoleId)}>
         <Column
           sortableFields={[
@@ -316,6 +338,17 @@ const RolesPage = () => {
             setUrlValue(value, setSearchParams, 'direction')
           }
           title="Список ролей"
+          extraTitle={
+            hasListConditions ? (
+              <Button
+                icon={<ClearOutlined aria-hidden />}
+                title="Сбросить поиск и сортировку списка"
+                onClick={resetListConditions}
+              >
+                Сбросить всё
+              </Button>
+            ) : undefined
+          }
           searchPlaceholder="Введите имя или id"
           showUpdateBtn={false}
           items={filterFirstColumnItems(data, searchValue)}

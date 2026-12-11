@@ -13,14 +13,18 @@ import {
 const labels: Record<CsvDownloadType, { text: string; scope: string }> = {
   user: {
     text: 'CSV всех пользователей',
-    scope: 'Скачать CSV всех пользователей с учётом серверных фильтров'
+    scope:
+      'Скачать CSV всех пользователей с учётом серверных фильтров и сортировки'
   },
   role: { text: 'CSV всех ролей', scope: 'Скачать CSV всех ролей' },
   session: {
     text: 'CSV всех сессий',
-    scope: 'Скачать CSV всех сессий с учётом серверных фильтров'
+    scope: 'Скачать CSV всех сессий с учётом серверных фильтров и сортировки'
   },
-  log: { text: 'CSV всех событий', scope: 'Скачать CSV всех событий с учётом серверных фильтров' }
+  log: {
+    text: 'CSV всех событий',
+    scope: 'Скачать CSV всех событий с учётом серверных фильтров и сортировки'
+  }
 }
 
 interface DownloadCsvButtonProps {

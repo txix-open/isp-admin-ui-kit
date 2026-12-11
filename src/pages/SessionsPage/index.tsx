@@ -235,7 +235,7 @@ const SessionsPage = () => {
           <DownloadCsvButton
             type="session"
             params={tableSearch.searchParams}
-            disabled={query.isFetching || query.isError || !data?.items.length}
+            disabled={query.isFetching || query.isError || !data?.totalCount}
           />
         </>
       }
@@ -278,7 +278,7 @@ const SessionsPage = () => {
       <TableSearchControls
         query={tableSearch.query}
         order={tableSearch.order}
-        columns={tableSearch.applyToColumns(columns)}
+        columns={columns}
         options={{
           userId: (usersQuery.data ?? []).map((user) => ({
             value: user.id,

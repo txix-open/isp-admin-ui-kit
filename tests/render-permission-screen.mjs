@@ -14,6 +14,8 @@ const defaultModule = (value) => ({ __esModule: true, default: value })
 
 export function renderPermissionScreen(screen, options = {}) {
   const granted = options.granted ?? ['role_view']
+  // Разрешения профиля можно отделить от выданных ролей прав.
+  const profilePermissions = options.profilePermissions ?? granted
   const role = {
     id: 1,
     name: 'Роль',
@@ -25,7 +27,7 @@ export function renderPermissionScreen(screen, options = {}) {
     firstName: 'Иван',
     lastName: 'Иванов',
     roleNames: [],
-    permissions: granted
+    permissions: profilePermissions
   }
   const errors = []
   const saves = []
@@ -55,16 +57,19 @@ export function renderPermissionScreen(screen, options = {}) {
       useNavigate: () => noop,
       useLocation: () => ({ state: { fromApp: true } }),
       useParams: () => ({ id: options.id ?? '1' }),
-      useSearchParams: () => [new URLSearchParams(), noop]
+      useSearchParams: () => [new URLSearchParams(), noop],
+      Navigate: () => null
     },
     'react-hook-form': {
       useForm: () => ({
         control: {},
-        formState: { isDirty: true },
+        formState: { defaultValues: role, isDirty: true, isSubmitting: false },
         setError: noop,
+        handleSubmit: (fn) => fn,
         reset: noop,
         getValues: () => ({ ...role })
       }),
+      useWatch: () => ({ ...role, permissions: [] }),
       Controller: ({ render }) =>
         render({ field: { value: [], onChange: noop } })
     },
@@ -83,12 +88,18 @@ export function renderPermissionScreen(screen, options = {}) {
           type: 'checkbox',
           disabled: rowSelection.getCheckboxProps().disabled
         }),
+      Result: ({ status, title, subTitle }) =>
+        h('div', { className: `ant-result-${status}` }, title, subTitle),
+      Alert: () => null,
       List: Object.assign(() => null, {
         Item: Object.assign(() => null, { Meta: () => null })
       }),
       Tooltip: () => null,
       Spin: () => null,
-      message: { error: (value) => errors.push(value) }
+      message: {
+        error: (value) => errors.push(value),
+        success: noop
+      }
     },
     '@ant-design/icons': new Proxy({}, { get: () => () => null }),
     'isp-ui-kit': {
@@ -114,6 +125,28 @@ export function renderPermissionScreen(screen, options = {}) {
     })),
     '@stores/index': { Context },
     '@stores/redusers/ActionCreators': { fetchProfile: noop },
+    '@components/PageLayout': {
+      __esModule: true,
+      default: ({ children, title, context, actions }) =>
+        h('div', null, title, context, actions, children),
+      PageBackButton: ({ children }) => h('button', null, children),
+      PageLoading: () => null,
+      PageAccessDenied: ({ title }) =>
+        h('div', { className: 'ant-result-403' }, title),
+      PageHeader: ({ children, title, context, actions }) =>
+        h('header', null, title, context, actions, children)
+    },
+    '@components/EditorActions': defaultModule(
+      ({ compactSubmitText, submitText, disabled }) =>
+        h('button', { disabled }, compactSubmitText || submitText)
+    ),
+    '@hooks/useUnsavedChanges': defaultModule(() => ({
+      markSaved: noop,
+      requestLeave: noop
+    })),
+    '@utils/formChanges': { hasRoleChanges: () => true },
+    '@utils/apiErrorNotifications': { notifyApiError: noop },
+    '@utils/deleteConfirmation': { irreversibleDelete: (fn) => fn },
     '@routes/routePaths': {
       routePaths: { home: '/', roles: '/roles', error: '/error' }
     },
@@ -138,7 +171,7 @@ export function renderPermissionScreen(screen, options = {}) {
       useGetAllRolesQuery: () => ({ data: [role] }),
       useCreateRoleMutation: () => [mutate],
       useUpdateRoleMutation: () => [mutate],
-      useRemoveRoleMutation: () => [mutate]
+      useRemoveRoleMutation: () => [mutate, { isLoading: false }]
     })
   }
   const aliases = {
@@ -186,8 +219,10 @@ export function renderPermissionScreen(screen, options = {}) {
     h(Component, {
       role,
       permissions: [],
-      canSaveRole: options.canSaveRole ?? false,
-      saveRole: (value) => saves.push(value),
+      saveRole: (value) => {
+        saves.push(value)
+        return Promise.resolve(true)
+      },
       immutable: options.immutable ?? false
     })
   )
