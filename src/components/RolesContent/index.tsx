@@ -17,7 +17,7 @@ import { useColumnSearch } from '@hooks/useColumnsSearch'
 import useRole from '@hooks/useRole'
 import useUnsavedChanges from '@hooks/useUnsavedChanges'
 
-import { PermissionType, RoleType } from '@type/roles.type'
+import { PermissionKeysType, PermissionType, RoleType } from '@type/roles.type'
 
 import '../TableUI/table-ui.scss'
 import './roles-content.scss'
@@ -60,10 +60,14 @@ const RolesContent = ({
 
   const [openModal, setOpenModal] = useState<boolean>(false)
   const [filteredInfo, setFilteredInfo] = useState<PermissionTableFilters>({})
-  const isUpdateRole = hasPermission(PermissionKeysType.role_update)
-  const isCreateRole = hasPermission(PermissionKeysType.role_add)
-
-  const isSaveBtnAvailable = !immutable && (role ? isUpdateRole : isCreateRole)
+  // Единый результат проверки права: доступность формы и обработчики
+  // сохранения используют одну и ту же проверку.
+  const canSaveRole = (): boolean =>
+    !immutable &&
+    hasPermission(
+      role ? PermissionKeysType.role_update : PermissionKeysType.role_add
+    )
+  const isSaveBtnAvailable = canSaveRole()
   const draftGuard = useUnsavedChanges({
     dirty: hasChanges && isSaveBtnAvailable && !immutable,
     busy: isSubmitting,
@@ -71,12 +75,19 @@ const RolesContent = ({
   })
 
   const requestSave = handleSubmit(() => {
-    if (!hasChanges || !isSaveBtnAvailable || isSubmitting) return
+    if (!hasChanges || !canSaveRole() || isSubmitting) return
     setOpenModal(true)
   })
 
   const confirmSave = (changeMessage: string) => {
-    if (!hasChanges || !isSaveBtnAvailable || isSubmitting) return
+    if (!hasChanges || isSubmitting) return
+
+    // При потере права после открытия подтверждения запрос не отправляем.
+    if (!canSaveRole()) {
+      message.error('Недостаточно прав для сохранения роли')
+      setOpenModal(false)
+      return
+    }
 
     const reason = changeMessage.trim()
     if (!reason) {

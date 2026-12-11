@@ -37,16 +37,16 @@ const RolesPage = () => {
   const navigate = useNavigate()
   const { hasPermission } = useRole()
   const isNew = selectedItemId === 'new'
-  const isPageAvailable = hasPermission(
-    isNew ? PermissionKeysType.role_add : PermissionKeysType.role_view
-  )
+  // Доступ к странице и пункту меню определяется правом role_view.
+  const isPageAvailable = hasPermission(PermissionKeysType.role_view)
+  const isAddRolePermissions = hasPermission(PermissionKeysType.role_add)
   const [searchParams, setSearchParams] = useSearchParams()
   const dispatch = useAppDispatch()
   const searchValue = searchParams.get('search') || ''
   const sortValue = searchParams.get('sort') || ''
   const directionValue = searchParams.get('direction') || ''
   const permissionsQuery = userServiceApi.useGetAllPermissionsQuery(undefined, {
-    skip: !isPageAvailable
+    skip: !isPageAvailable || (isNew && !isAddRolePermissions)
   })
   const rolesQuery = roleApi.useGetAllRolesQuery(undefined, {
     skip: !isPageAvailable || isNew
@@ -58,7 +58,6 @@ const RolesPage = () => {
   const [removeRole, { isLoading: isRemoving }] =
     roleApi.useRemoveRoleMutation()
 
-  const isAddRolePermissions = hasPermission(PermissionKeysType.role_add)
   const isRemoveRolePermissions = hasPermission(PermissionKeysType.role_delete)
   const isLoading = permissionsQuery.isLoading || rolesQuery.isLoading
   const isFetching = permissionsQuery.isFetching || rolesQuery.isFetching
@@ -174,6 +173,15 @@ const RolesPage = () => {
         context={isNew ? 'Создание роли' : 'Пользователи и роли'}
       >
         <Result status="403" title="Нет доступа к ролям пользователей" />
+      </PageLayout>
+    )
+  }
+
+  // Прямой переход к созданию без role_add не открывает форму.
+  if (isNew && !isAddRolePermissions) {
+    return (
+      <PageLayout title="Новая роль" context="Создание роли">
+        <Result status="403" title="Нет доступа к созданию роли" />
       </PageLayout>
     )
   }

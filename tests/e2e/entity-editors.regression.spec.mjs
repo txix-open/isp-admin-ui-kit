@@ -183,7 +183,7 @@ test('starting a new role protects the existing role draft', async ({
   )
 })
 
-test('legacy creation links retain list filters and roles need only creation permission', async ({
+test('legacy creation links retain list filters and creation requires view and add permissions', async ({
   page
 }) => {
   await open(page, '/users?create=user&search=Анна')
@@ -194,13 +194,78 @@ test('legacy creation links retain list filters and roles need only creation per
   await expect(route(page)).toHaveText('/roles/new')
   await expect(route(page)).not.toHaveAttribute('data-search', /create=/)
   await page.evaluate(() => {
-    window.layoutFixtures.grantedPermissions = ['role_add']
+    window.layoutFixtures.grantedPermissions = ['role_view', 'role_add']
     window.layoutTest.showApp('/roles/new')
   })
   await expect(
     page.getByRole('heading', { level: 1, name: 'Новая роль' })
   ).toBeVisible()
   await expect(page.locator('.roles-content input[name="name"]')).toBeEnabled()
+  // Без role_add форма создания не открывается, даже при role_view.
+  await page.evaluate(() => {
+    window.layoutFixtures.grantedPermissions = ['role_view']
+    window.layoutTest.showApp('/roles/new')
+  })
+  await expect(page.locator('.roles-content')).toHaveCount(0)
+  await expect(page.locator('.ant-result-403')).toBeVisible()
+  await expect(page.getByText('Нет доступа к созданию роли')).toBeVisible()
+})
+
+test('view-only access keeps the role form read-only', async ({ page }) => {
+  await open(page, '/roles')
+  await page.evaluate(() => {
+    window.layoutFixtures.grantedPermissions = ['role_view']
+    window.layoutTest.showApp('/roles/1')
+  })
+  const name = page.locator('.roles-content input[name="name"]')
+  await expect(name).toBeVisible()
+  await expect(name).toBeDisabled()
+  await expect(
+    page.locator('.roles-content input[name="externalGroup"]')
+  ).toBeDisabled()
+  await expect(
+    page.locator('.roles-content__permissions input[type="checkbox"]').first()
+  ).toBeDisabled()
+  await expect(
+    page.getByRole('button', { name: 'Сохранить изменения', exact: true })
+  ).toHaveCount(0)
+})
+
+test('losing the update permission blocks saving after confirmation opens', async ({
+  page
+}) => {
+  await open(page, '/roles')
+  await page.evaluate(() => {
+    window.layoutFixtures.grantedPermissions = ['role_view', 'role_update']
+    window.layoutTest.showApp('/roles/1')
+  })
+  await page.locator('.roles-content input[name="name"]').fill('Новое имя')
+  await page.getByTestId('roles-content__header__save-button').click()
+  const confirmation = page.getByRole('dialog', {
+    name: 'Подтвердите изменение роли'
+  })
+  await expect(confirmation).toBeVisible()
+  // Право отозвано, пока подтверждение открыто.
+  await page.evaluate(() => {
+    window.layoutFixtures.grantedPermissions = ['role_view']
+  })
+  await confirmation
+    .getByRole('textbox', { name: 'Причина изменений' })
+    .fill('Проверка потери права')
+  await confirmation
+    .getByRole('button', { name: 'Сохранить изменения', exact: true })
+    .click()
+  await expect(
+    page.getByText('Недостаточно прав для сохранения роли')
+  ).toBeVisible()
+  await expect(confirmation).toBeHidden()
+  expect(
+    await page.evaluate(() =>
+      window.layoutFixtures.mutationCalls.some(
+        (call) => call.name === 'updateRole'
+      )
+    )
+  ).toBe(false)
 })
 
 test('the full-page variable editor shares the mobile action bar', async ({
