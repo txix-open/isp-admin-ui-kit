@@ -1,7 +1,12 @@
-import { MenuOutlined } from '@ant-design/icons'
-import { Button, Drawer, Layout, Spin } from 'antd'
+import {
+  LogoutOutlined,
+  MenuOutlined,
+  MoonOutlined,
+  SunOutlined
+} from '@ant-design/icons'
+import { Button, Drawer, Layout, Modal, Spin } from 'antd'
 import { findRouteWithParents, LayoutMenu, LayoutSider } from 'isp-ui-kit'
-import { useEffect, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useState } from 'react'
 import {
   Navigate,
   Outlet,
@@ -25,9 +30,11 @@ import UnsavedChangesProvider from '@components/UnsavedChangesProvider'
 import { LocalStorage } from '@utils/localStorageUtils'
 
 import { useAppDispatch, useAppSelector } from '@hooks/redux'
+import useLogout from '@hooks/useLogout'
 import { useMobileWorkspace } from '@hooks/useMobileWorkspace'
 import useRole from '@hooks/useRole'
 
+import { Context } from '@stores/index'
 import { fetchProfile, fetchUI } from '@stores/redusers/ActionCreators'
 import { StateProfileStatus } from '@stores/redusers/ProfileSlice'
 
@@ -38,6 +45,27 @@ import './layout.scss'
 
 const { Content } = Layout
 const smallScreenQuery = '(max-width: 991px)'
+const LOGOUT_MENU_KEY = 'logout'
+
+// Выход из аккаунта — всегда видимый пункт в самом низу меню,
+// добавляется после фильтрации по правам.
+const logoutMenuItem: CustomMenuItemType = {
+  key: LOGOUT_MENU_KEY,
+  label: 'Выйти',
+  icon: <LogoutOutlined />,
+  className: 'logout-item',
+  permissions: []
+}
+const THEME_MENU_KEY = 'theme'
+
+// Переключатель темы рядом с кнопкой админа; подпись показывает целевую тему.
+const getThemeMenuItem = (changeTheme: boolean): CustomMenuItemType => ({
+  key: THEME_MENU_KEY,
+  label: changeTheme ? 'Светлая тема' : 'Тёмная тема',
+  icon: changeTheme ? <SunOutlined /> : <MoonOutlined />,
+  className: 'theme-item',
+  permissions: 'ALWAYS_VIEW'
+})
 
 const getCustomMenuItems = (
   routers: CustomMenuItemType[]
@@ -70,8 +98,10 @@ const LayoutComponent = ({ customRouters }: LayoutComponentPropsType) => {
   })
   const isMobile = useMobileWorkspace()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const dispatch = useAppDispatch()
+  const { logoutUser } = useLogout()
   const {
     status,
     profile: { firstName }
@@ -79,18 +109,28 @@ const LayoutComponent = ({ customRouters }: LayoutComponentPropsType) => {
   const location = useLocation()
   const navigate = useNavigate()
   const { hasPermission } = useRole()
+  const { changeTheme, setChangeTheme } = useContext(Context)
+
+  useEffect(() => {
+    localStorage.setItem('theme', JSON.stringify(changeTheme))
+  }, [changeTheme])
 
   const userToken = LocalStorage.get(localStorageKeys.USER_TOKEN)
 
-  const resultMenuConfig = useMemo(
-    () => [...menuConfig(firstName), ...getCustomMenuItems(customRouters)],
-    [firstName, customRouters]
-  )
+  const resultMenuConfig = useMemo(() => {
+    const [profileItem, ...otherItems] = menuConfig(firstName)
+    return [
+      profileItem,
+      getThemeMenuItem(changeTheme),
+      ...otherItems,
+      ...getCustomMenuItems(customRouters)
+    ]
+  }, [firstName, customRouters, changeTheme])
 
-  const visibleMenuConfig = filterMenuByPermissions(
-    resultMenuConfig,
-    hasPermission
-  )
+  const visibleMenuConfig = [
+    ...filterMenuByPermissions(resultMenuConfig, hasPermission),
+    logoutMenuItem
+  ]
 
   const activeRequiredModules = useMemo(() => {
     let staticMatch: string[] | null = null
@@ -180,6 +220,15 @@ const LayoutComponent = ({ customRouters }: LayoutComponentPropsType) => {
   }, [isMobile, location.pathname])
 
   const handleItemChange = ({ key }: { key: string }) => {
+    if (key === LOGOUT_MENU_KEY) {
+      setMenuOpen(false)
+      setLogoutConfirmOpen(true)
+      return
+    }
+    if (key === THEME_MENU_KEY) {
+      setChangeTheme((current) => !current)
+      return
+    }
     const route = findRouteWithParents(key, resultMenuConfig)?.route.route
     const path = Array.isArray(route) ? route[0] : route
     if (typeof path === 'string') {
@@ -260,6 +309,18 @@ const LayoutComponent = ({ customRouters }: LayoutComponentPropsType) => {
           </Content>
         </Layout>
       </Layout>
+      <Modal
+        open={logoutConfirmOpen}
+        title="Вы действительно хотите выйти из профиля?"
+        okText="Выйти"
+        cancelText="Отмена"
+        okButtonProps={{ danger: true }}
+        onCancel={() => setLogoutConfirmOpen(false)}
+        onOk={async () => {
+          await logoutUser()
+          setLogoutConfirmOpen(false)
+        }}
+      />
     </section>
   )
 }

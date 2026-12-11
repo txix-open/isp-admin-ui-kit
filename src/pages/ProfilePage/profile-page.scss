@@ -170,11 +170,6 @@
     line-height: 1.6;
   }
 
-  &__setting-row + &__logout-row {
-    padding-top: 16px;
-    border-top: 1px solid var(--profile-border-secondary);
-  }
-
   &__permissions {
     grid-column: 1 / -1;
   }

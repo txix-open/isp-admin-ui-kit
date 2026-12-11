@@ -6,7 +6,8 @@ export interface CustomMenuItemType {
   label: string
   key: string
   className?: string
-  permissions: string[]
+  /** Строка `'ALWAYS_VIEW'` делает пункт видимым без проверки прав. */
+  permissions: string[] | 'ALWAYS_VIEW'
   /** Defaults to `any` for compatibility with existing menus. */
   permissionMode?: 'any' | 'all'
   /** Defaults to own permissions; `children` shows a group by its children. */

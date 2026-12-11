@@ -25,6 +25,21 @@
   box-shadow: 3px 0 12px rgba(15, 23, 42, 0.08);
 }
 
+/* Меню заполняет сайдер, прокручивается внутри, кнопка выхода прижата к низу */
+.admin-shell .layout-sider > .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-shell .layout-sider .layout-menu,
+.admin-mobile-navigation .layout-menu {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .admin-shell
   .column--modern
   .column__items__item.active
@@ -88,11 +103,31 @@
 
 .user-item {
   padding-left: 21px !important;
+  border-radius: 0 !important;
+}
+
+/* Переключатель темы стоит рядом с кнопкой админа; разделитель уходит под пару */
+.theme-item {
+  padding-left: 21px !important;
   border-bottom: 1px solid var(--ant-color-border);
   border-radius: 0 !important;
 }
 
-.ant-menu-inline-collapsed .user-item {
+.ant-menu-inline-collapsed .user-item,
+.ant-menu-inline-collapsed .theme-item {
+  padding-left: 24px !important;
+  padding-top: 5px !important;
+}
+
+/* Кнопка выхода — зеркало user-item: плоская, с разделителем, внизу меню */
+.logout-item {
+  margin-top: auto !important;
+  padding-left: 21px !important;
+  border-top: 1px solid var(--ant-color-border);
+  border-radius: 0 !important;
+}
+
+.ant-menu-inline-collapsed .logout-item {
   padding-left: 24px !important;
   padding-top: 5px !important;
 }
@@ -111,6 +146,8 @@
 }
 
 .admin-mobile-navigation .ant-drawer-body {
+  display: flex;
+  flex-direction: column;
   padding: 12px 8px;
 }
 

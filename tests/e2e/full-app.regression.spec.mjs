@@ -173,12 +173,12 @@ test('password login restores the protected URL and logout clears the session', 
   expect(await page.evaluate(() => localStorage.getItem('USER_TOKEN'))).toBe(
     'fixture-session'
   )
+  await page.locator('.logout-item').click()
+  await expect(
+    page.getByText('Вы действительно хотите выйти из профиля?')
+  ).toBeVisible()
   await page
-    .locator('.profile-page__logout-row')
-    .getByRole('button', { name: /Выйти$/ })
-    .click()
-  await page
-    .locator('.ant-popconfirm')
+    .locator('.ant-modal')
     .getByRole('button', { name: 'Выйти', exact: true })
     .click()
   await expect(route).toHaveText('/login')
@@ -230,7 +230,7 @@ test('profile filters permissions and changes the theme', async ({ page }) => {
   await expect(page.locator('.profile-page__permission-list li')).toHaveText([
     'module_view'
   ])
-  await page.getByText('Тёмная', { exact: true }).click()
+  await page.locator('.theme-item').click()
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('theme')))
     .toBe('true')

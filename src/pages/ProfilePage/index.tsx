@@ -1,35 +1,16 @@
 import {
   LockOutlined,
-  LogoutOutlined,
-  MoonOutlined,
   SafetyCertificateOutlined,
   SearchOutlined,
-  SunOutlined,
   UserOutlined
 } from '@ant-design/icons'
-import {
-  Avatar,
-  Button,
-  Input,
-  Popconfirm,
-  Segmented,
-  Spin,
-  Tag,
-  theme
-} from 'antd'
-import {
-  CSSProperties,
-  ReactNode,
-  useContext,
-  useEffect,
-  useState
-} from 'react'
+import { Avatar, Button, Input, Spin, Tag, theme } from 'antd'
+import { CSSProperties, ReactNode, useContext, useState } from 'react'
 
 import ChangePasswordModal from '@components/ChangePasswordModal'
 import { PageAccessDenied, PageHeader } from '@components/PageLayout'
 
 import { useAppSelector } from '@hooks/redux'
-import useLogout from '@hooks/useLogout'
 import useRole from '@hooks/useRole'
 
 import { Context } from '@stores/index'
@@ -41,7 +22,7 @@ import './profile-page.scss'
 
 const ProfilePage = () => {
   const { token } = theme.useToken()
-  const { changeTheme, setChangeTheme } = useContext(Context)
+  const { changeTheme } = useContext(Context)
   const profileColors = {
     '--profile-text': token.colorText,
     '--profile-text-secondary': token.colorTextSecondary,
@@ -62,7 +43,6 @@ const ProfilePage = () => {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
   const [permissionSearch, setPermissionSearch] = useState('')
   const { profile } = useAppSelector((state) => state.profileReducer)
-  const { logoutUser, isLoading } = useLogout()
 
   const isPageAvailable = hasPermission(PermissionKeysType.profile_view)
   const canChangePassword = hasPermission(
@@ -89,9 +69,29 @@ const ProfilePage = () => {
     permission.toLowerCase().includes(permissionQuery)
   )
 
-  useEffect(() => {
-    localStorage.setItem('theme', JSON.stringify(changeTheme))
-  }, [changeTheme])
+  const highlightPermission = (permission: string) => {
+    if (!permissionQuery) return permission
+
+    const parts: ReactNode[] = []
+    const normalizedPermission = permission.toLowerCase()
+    let start = 0
+    let match = normalizedPermission.indexOf(permissionQuery)
+
+    while (match !== -1) {
+      parts.push(permission.slice(start, match))
+      const end = match + permissionQuery.length
+      parts.push(
+        <mark key={match} className="profile-page__search-match">
+          {permission.slice(match, end)}
+        </mark>
+      )
+      start = end
+      match = normalizedPermission.indexOf(permissionQuery, start)
+    }
+
+    parts.push(permission.slice(start))
+    return parts
+  }
 
   if (!isPageAvailable) return <PageAccessDenied title="Профиль" />
 
@@ -146,50 +146,18 @@ const ProfilePage = () => {
           </section>
 
           <div className="profile-page__settings">
-            <section
-              className="profile-page__card"
-              aria-labelledby="profile-appearance-title"
-            >
-              <h2
-                id="profile-appearance-title"
-                className="profile-page__card-title"
+            {canChangePassword && (
+              <section
+                className="profile-page__card"
+                aria-labelledby="profile-security-title"
               >
-                <SunOutlined aria-hidden />
-                Оформление
-              </h2>
-              <div className="profile-page__setting-row">
-                <div>
-                  <h3 className="profile-page__setting-title">
-                    Тема интерфейса
-                  </h3>
-                  <p className="profile-page__muted">
-                    Выберите комфортное оформление
-                  </p>
-                </div>
-                <Segmented
-                  aria-label="Тема интерфейса"
-                  value={changeTheme ? 'dark' : 'light'}
-                  onChange={(value) => setChangeTheme(value === 'dark')}
-                  options={[
-                    { label: 'Светлая', value: 'light', icon: <SunOutlined /> },
-                    { label: 'Тёмная', value: 'dark', icon: <MoonOutlined /> }
-                  ]}
-                />
-              </div>
-            </section>
-
-            <section
-              className="profile-page__card"
-              aria-labelledby="profile-security-title"
-            >
-              <h2
-                id="profile-security-title"
-                className="profile-page__card-title"
-              >
-                <SafetyCertificateOutlined aria-hidden />
-                Безопасность
-              </h2>
-              {canChangePassword && (
+                <h2
+                  id="profile-security-title"
+                  className="profile-page__card-title"
+                >
+                  <SafetyCertificateOutlined aria-hidden />
+                  Безопасность
+                </h2>
                 <div className="profile-page__setting-row">
                   <div>
                     <h3 className="profile-page__setting-title">Пароль</h3>
@@ -204,33 +172,8 @@ const ProfilePage = () => {
                     Сменить пароль
                   </Button>
                 </div>
-              )}
-              <div className="profile-page__setting-row profile-page__logout-row">
-                <div>
-                  <h3 className="profile-page__setting-title">
-                    Выход из аккаунта
-                  </h3>
-                  <p className="profile-page__muted">
-                    Завершить текущую сессию
-                  </p>
-                </div>
-                <Popconfirm
-                  okText="Выйти"
-                  cancelText="Отмена"
-                  title="Вы действительно хотите выйти из профиля?"
-                  onConfirm={logoutUser}
-                >
-                  <Button
-                    danger
-                    icon={<LogoutOutlined />}
-                    loading={isLoading}
-                    disabled={isLoading}
-                  >
-                    Выйти
-                  </Button>
-                </Popconfirm>
-              </div>
-            </section>
+              </section>
+            )}
           </div>
 
           <section
