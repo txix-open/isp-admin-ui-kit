@@ -120,6 +120,13 @@ test('a request without a local handler gets one fallback', async () => {
   ])
 })
 
+test('fallback for 403 reports the access denial', async () => {
+  const context = setup(403)
+  await context.apiService.post('/test').catch(() => {})
+  context.flush()
+  assert.deepEqual(context.messages, ['Доступ запрещён'])
+})
+
 for (const kind of ['query', 'mutation']) {
   test(`RTK ${kind} unwrap preserves one notification through the interceptor and baseQuery`, async () => {
     const context = setup()

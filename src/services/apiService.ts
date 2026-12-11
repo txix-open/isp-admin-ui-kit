@@ -46,8 +46,7 @@ const localClear = () => {
 let redirectingToLogin = false
 
 const getErrorMessage = (error: AxiosError<MSPError>) => {
-  if (error.response?.status === 403)
-    return 'Недостаточно прав для выполнения запроса'
+  if (error.response?.status === 403) return 'Доступ запрещён'
   if (error.response && error.response.status >= 500)
     return 'Внутренняя ошибка сервиса, попробуйте повторить запрос'
   if (error.code === 'ECONNABORTED')
