@@ -72,7 +72,7 @@ export const menuConfig = (name: string): CustomMenuItemType[] => [
       },
       {
         key: 'security_logs',
-        label: 'Журнал событий',
+        label: 'Просмотр журналов ИБ',
         route: routePaths.securityLog,
         permissions: [PermissionKeysType.security_log_view]
       },

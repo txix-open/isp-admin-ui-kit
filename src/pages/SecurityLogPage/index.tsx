@@ -128,7 +128,7 @@ const SecurityLogPage = () => {
           data-cy="security-log-page__header__title"
           className="security-log-page__header__title"
         >
-          Журнал событий
+          Просмотр журналов ИБ
         </span>
         {isPageAvailable && (
           <DownloadCsvButton
