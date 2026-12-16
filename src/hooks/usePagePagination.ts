@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 const usePagePagination = (pageSize: number) => {
@@ -17,3 +18,18 @@ const usePagePagination = (pageSize: number) => {
 }
 
 export default usePagePagination
+
+// Страница за пределами totalCount исправляется на последнюю доступную,
+// чтобы прямой URL не показывал пустую страницу.
+export const usePageWithinTotal = (
+  pageSize: number,
+  page: number,
+  changePage: (nextPage: number) => void,
+  totalCount?: number
+) => {
+  useEffect(() => {
+    if (!totalCount) return
+    const lastPage = Math.max(1, Math.ceil(totalCount / pageSize))
+    if (page > lastPage) changePage(lastPage)
+  }, [pageSize, page, changePage, totalCount])
+}

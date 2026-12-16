@@ -32,6 +32,13 @@ import { NewRoleType, PermissionKeysType, RoleType } from '@type/roles.type'
 
 import './roles-page.scss'
 
+const roleSortableFields: { value: keyof RoleType; label: string }[] = [
+  { value: 'name', label: 'Наименование' },
+  { value: 'id', label: 'Идентификатор' },
+  { value: 'createdAt', label: 'Дата создания' },
+  { value: 'updatedAt', label: 'Дата обновления' }
+]
+
 const RolesPage = () => {
   const { id: selectedItemId = '' } = useParams()
   const navigate = useNavigate()
@@ -43,8 +50,19 @@ const RolesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams()
   const dispatch = useAppDispatch()
   const searchValue = searchParams.get('search') || ''
-  const sortValue = searchParams.get('sort') || ''
-  const directionValue = searchParams.get('direction') || ''
+  // Поле и направление сортировки из URL проверяются: неизвестное поле
+  // сортировку не включает, пропущенное направление совпадает с
+  // переключателем списка (возрастание).
+  const rawSort = searchParams.get('sort') || ''
+  const rawDirection = searchParams.get('direction') || ''
+  const sortValue = roleSortableFields.some((field) => field.value === rawSort)
+    ? rawSort
+    : ''
+  const directionValue = sortValue
+    ? rawDirection === 'desc'
+      ? 'desc'
+      : 'asc'
+    : ''
   const permissionsQuery = userServiceApi.useGetAllPermissionsQuery(undefined, {
     skip: !isPageAvailable || (isNew && !isAddRolePermissions)
   })
@@ -83,7 +101,7 @@ const RolesPage = () => {
   const goToList = () =>
     navigate({ pathname: routePaths.roles, search: searchParams.toString() })
   const handleOnChangeSearchValue = (value: string): void => {
-    setUrlValue(value, setSearchParams, 'search')
+    setUrlValue(value, setSearchParams, 'search', true)
   }
 
   // Поиск и сортировка применяются к загруженному списку ролей.
@@ -323,19 +341,14 @@ const RolesPage = () => {
       )}
       <section className="roles-page" data-selected={Boolean(selectedRoleId)}>
         <Column
-          sortableFields={[
-            { value: 'name', label: 'Наименование' },
-            { value: 'id', label: 'Идентификатор' },
-            { value: 'createdAt', label: 'Дата создания' },
-            { value: 'updatedAt', label: 'Дата обновления' }
-          ]}
+          sortableFields={roleSortableFields}
           sortValue={sortValue as keyof RoleType}
           onChangeSortValue={(value) =>
-            setUrlValue(value, setSearchParams, 'sort')
+            setUrlValue(value, setSearchParams, 'sort', true)
           }
           directionValue={directionValue}
           onChangeDirectionValue={(value) =>
-            setUrlValue(value, setSearchParams, 'direction')
+            setUrlValue(value, setSearchParams, 'direction', true)
           }
           title="Список ролей"
           extraTitle={

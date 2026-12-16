@@ -101,15 +101,15 @@
   display: none !important;
 }
 
+/* Блок аккаунта: профиль и переключатель темы прижаты к низу меню */
 .user-item {
+  margin-top: auto !important;
   padding-left: 21px !important;
   border-radius: 0 !important;
 }
 
-/* Переключатель темы стоит рядом с кнопкой админа; разделитель уходит под пару */
 .theme-item {
   padding-left: 21px !important;
-  border-bottom: 1px solid var(--ant-color-border);
   border-radius: 0 !important;
 }
 
@@ -119,9 +119,8 @@
   padding-top: 5px !important;
 }
 
-/* Кнопка выхода — зеркало user-item: плоская, с разделителем, внизу меню */
+/* Выход — завершение блока аккаунта, отделён разделителем от переключателя темы */
 .logout-item {
-  margin-top: auto !important;
   padding-left: 21px !important;
   border-top: 1px solid var(--ant-color-border);
   border-radius: 0 !important;

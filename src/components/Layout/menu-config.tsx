@@ -7,6 +7,7 @@ import {
   FileProtectOutlined,
   FunctionOutlined,
   HistoryOutlined,
+  IdcardOutlined,
   SecurityScanOutlined,
   TeamOutlined,
   UserOutlined
@@ -22,7 +23,7 @@ export const menuConfig = (name: string): CustomMenuItemType[] => [
   {
     label: name || '',
     key: 'profile',
-    icon: <UserOutlined />,
+    icon: <IdcardOutlined />,
     className: 'user-item',
     route: routePaths.profile,
     permissions: [PermissionKeysType.profile_view]

@@ -90,7 +90,7 @@ const UsersFilters = ({
         disabled={!activeFilters.length && !filters.search && !hasTableFilters}
         onClick={onReset}
       >
-        Сбросить фильтры
+        Сбросить всё
       </Button>
       {activeFilters.length > 0 && (
         <ul

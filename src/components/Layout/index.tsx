@@ -1,8 +1,8 @@
 import {
   LogoutOutlined,
   MenuOutlined,
-  MoonOutlined,
-  SunOutlined
+  MoonFilled,
+  SunFilled
 } from '@ant-design/icons'
 import { Button, Drawer, Layout, Modal, Spin } from 'antd'
 import { findRouteWithParents, LayoutMenu, LayoutSider } from 'isp-ui-kit'
@@ -58,11 +58,11 @@ const logoutMenuItem: CustomMenuItemType = {
 }
 const THEME_MENU_KEY = 'theme'
 
-// Переключатель темы рядом с кнопкой админа; подпись показывает целевую тему.
+// Переключатель темы в нижнем блоке аккаунта; подпись показывает целевую тему.
 const getThemeMenuItem = (changeTheme: boolean): CustomMenuItemType => ({
   key: THEME_MENU_KEY,
   label: changeTheme ? 'Светлая тема' : 'Тёмная тема',
-  icon: changeTheme ? <SunOutlined /> : <MoonOutlined />,
+  icon: changeTheme ? <SunFilled /> : <MoonFilled />,
   className: 'theme-item',
   permissions: 'ALWAYS_VIEW'
 })
@@ -117,13 +117,14 @@ const LayoutComponent = ({ customRouters }: LayoutComponentPropsType) => {
 
   const userToken = LocalStorage.get(localStorageKeys.USER_TOKEN)
 
+  // Профиль и переключатель темы — в самом низу меню, над выходом из аккаунта.
   const resultMenuConfig = useMemo(() => {
     const [profileItem, ...otherItems] = menuConfig(firstName)
     return [
-      profileItem,
-      getThemeMenuItem(changeTheme),
       ...otherItems,
-      ...getCustomMenuItems(customRouters)
+      ...getCustomMenuItems(customRouters),
+      profileItem,
+      getThemeMenuItem(changeTheme)
     ]
   }, [firstName, customRouters, changeTheme])
 

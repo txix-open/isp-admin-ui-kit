@@ -82,6 +82,8 @@
 
 .admin-table-number {
   font-variant-numeric: tabular-nums;
+  /* Идентификаторы и номера версий остаются в одну строку. */
+  white-space: nowrap;
 }
 
 .admin-table-status {

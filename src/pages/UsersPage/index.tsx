@@ -513,7 +513,8 @@ const UsersPage = () => {
             hideOnSinglePage: true,
             onChange: (page) => {
               const params = new URLSearchParams(searchParams)
-              params.set('page', String(page))
+              if (page === 1) params.delete('page')
+              else params.set('page', String(page))
               setSearchParams(params)
             }
           }}
@@ -529,7 +530,7 @@ const UsersPage = () => {
                   }
                 >
                   {hasFilters || tableSearch.query ? (
-                    <Button onClick={resetFilters}>Сбросить фильтры</Button>
+                    <Button onClick={resetFilters}>Сбросить всё</Button>
                   ) : hasCreateUserPermission ? (
                     <Button onClick={openCreate}>Новый пользователь</Button>
                   ) : null}

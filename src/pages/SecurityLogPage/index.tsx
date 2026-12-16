@@ -12,7 +12,9 @@ import { useCompactTable } from '@components/TableUI/useCompactTable'
 
 import { getUserFullName } from '@utils/userUtils/getFullNameUtil'
 
-import usePagePagination from '@hooks/usePagePagination'
+import usePagePagination, {
+  usePageWithinTotal
+} from '@hooks/usePagePagination'
 import useRole from '@hooks/useRole'
 import { useTableSearch } from '@hooks/useTableSearch'
 
@@ -45,6 +47,7 @@ const SecurityLogPage = () => {
     skip: !canView || !canViewUsers
   })
   const data = query.currentData
+  usePageWithinTotal(limit, page, changePage, data?.totalCount)
   const getUserName = (id: LogType['userId']) => {
     const user = usersQuery.data?.find((item) => String(item.id) === String(id))
     return user ? getUserFullName(user) : `Пользователь #${id}`
@@ -222,7 +225,7 @@ const SecurityLogPage = () => {
               >
                 {tableSearch.query && (
                   <Button onClick={() => tableSearch.reset()}>
-                    Сбросить фильтры
+                    Сбросить всё
                   </Button>
                 )}
               </TableEmpty>

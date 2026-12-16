@@ -20,14 +20,18 @@ export const setSelectedItemId = (
 export const setUrlValue = (
   value: string | undefined,
   setSearchParams: SetURLSearchParams,
-  prefix: string
+  prefix: string,
+  replace = false
 ) => {
-  setSearchParams((prev) => {
-    if (!value) {
-      prev.delete(prefix)
-    } else {
-      prev.set(prefix, value)
-    }
-    return prev
-  })
+  setSearchParams(
+    (prev) => {
+      if (!value) {
+        prev.delete(prefix)
+      } else {
+        prev.set(prefix, value)
+      }
+      return prev
+    },
+    { replace }
+  )
 }

@@ -21,7 +21,9 @@ import { useCompactTable } from '@components/TableUI/useCompactTable'
 import { notifyApiError } from '@utils/apiErrorNotifications'
 import { getUserFullName } from '@utils/userUtils/getFullNameUtil'
 
-import usePagePagination from '@hooks/usePagePagination'
+import usePagePagination, {
+  usePageWithinTotal
+} from '@hooks/usePagePagination'
 import useRole from '@hooks/useRole'
 import { useTableSearch } from '@hooks/useTableSearch'
 
@@ -56,6 +58,7 @@ const SessionsPage = () => {
     sessionServiceApi.useRevokeSessionMutation()
   // currentData prevents showing the previous page under a new page number.
   const data = query.currentData
+  usePageWithinTotal(limit, page, changePage, data?.totalCount)
 
   const handleRevoke = (id: number) => {
     if (!canRevoke || revokeState.isLoading) return
@@ -125,7 +128,7 @@ const SessionsPage = () => {
       sorter: true,
       key: 'id',
       render: (value) => highlightSearchMatch(value, tableSearch.query?.id),
-      width: 110,
+      width: 140,
       className: 'admin-table-meta admin-table-number'
     },
     {
@@ -331,7 +334,7 @@ const SessionsPage = () => {
               >
                 {tableSearch.query && (
                   <Button onClick={() => tableSearch.reset()}>
-                    Сбросить фильтры
+                    Сбросить всё
                   </Button>
                 )}
               </TableEmpty>
