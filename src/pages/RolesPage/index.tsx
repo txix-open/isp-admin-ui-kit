@@ -11,6 +11,7 @@ import {
 
 import DownloadCsvButton from '@components/DownloadCsvButton'
 import PageLayout, { PageBackButton, PageLoading } from '@components/PageLayout'
+import { SecondaryActions } from '@components/PageLayout/SecondaryActions'
 import RolesContent from '@components/RolesContent'
 
 import { notifyApiError } from '@utils/apiErrorNotifications'
@@ -19,6 +20,7 @@ import { irreversibleDelete } from '@utils/deleteConfirmation'
 import { filterFirstColumnItems } from '@utils/firstColumnUtils'
 
 import { useAppDispatch } from '@hooks/redux'
+import { useMobileWorkspace } from '@hooks/useMobileWorkspace'
 import useRole from '@hooks/useRole'
 
 import roleApi from '@services/roleService'
@@ -42,6 +44,7 @@ const roleSortableFields: { value: keyof RoleType; label: string }[] = [
 const RolesPage = () => {
   const { id: selectedItemId = '' } = useParams()
   const navigate = useNavigate()
+  const mobile = useMobileWorkspace()
   const { hasPermission } = useRole()
   const isNew = selectedItemId === 'new'
   // Доступ к странице и пункту меню определяется правом role_view.
@@ -316,22 +319,30 @@ const RolesPage = () => {
       title="Роли пользователей"
       context="Пользователи и роли"
       actions={
-        <>
-          <DownloadCsvButton
-            type="role"
-            disabled={
-              hasListConditions ||
-              rolesQuery.isFetching ||
-              rolesQuery.isError ||
-              data.length === 0
-            }
-          />
-          {isAddRolePermissions && (
-            <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
-              Новая роль
-            </Button>
-          )}
-        </>
+        !(mobile && selectedRoleId) && (
+          <>
+            <SecondaryActions>
+              <DownloadCsvButton
+                type="role"
+                disabled={
+                  hasListConditions ||
+                  rolesQuery.isFetching ||
+                  rolesQuery.isError ||
+                  data.length === 0
+                }
+              />
+            </SecondaryActions>
+            {isAddRolePermissions && (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={openCreate}
+              >
+                Новая роль
+              </Button>
+            )}
+          </>
+        )
       }
     >
       {hasListConditions && (

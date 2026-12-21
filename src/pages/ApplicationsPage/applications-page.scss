@@ -13,6 +13,12 @@
     flex: none;
     > .column {
       grid-row: 2;
+      transition: none;
+
+      .column__header,
+      .column__items {
+        transition: none;
+      }
     }
     &:has(> .column.collapsed) > .applications-page__search-scope {
       display: none;

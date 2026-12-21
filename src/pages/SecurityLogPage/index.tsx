@@ -1,5 +1,5 @@
 import { ReloadOutlined } from '@ant-design/icons'
-import { Alert, Button, Table } from 'antd'
+import { Alert, Button, Table, Typography } from 'antd'
 import { ColumnsType } from 'antd/es/table'
 
 import { getColumnSearchProps } from '@components/ColumnSearch'
@@ -7,14 +7,13 @@ import TableSearchControls from '@components/ColumnSearch/TableSearchControls'
 import { highlightSearchMatch } from '@components/ColumnSearch/highlightSearchMatch'
 import DownloadCsvButton from '@components/DownloadCsvButton'
 import PageLayout, { PageAccessDenied } from '@components/PageLayout'
+import { SecondaryActions } from '@components/PageLayout/SecondaryActions'
 import { TableDate, TableEmpty } from '@components/TableUI'
 import { useCompactTable } from '@components/TableUI/useCompactTable'
 
 import { getUserFullName } from '@utils/userUtils/getFullNameUtil'
 
-import usePagePagination, {
-  usePageWithinTotal
-} from '@hooks/usePagePagination'
+import usePagePagination, { usePageWithinTotal } from '@hooks/usePagePagination'
 import useRole from '@hooks/useRole'
 import { useTableSearch } from '@hooks/useTableSearch'
 
@@ -29,7 +28,7 @@ import './security-log-page.scss'
 const limit = 10
 
 const SecurityLogPage = () => {
-  const { compact, toggle } = useCompactTable()
+  const { compact, tablet, toggle } = useCompactTable()
   const tableSearch = useTableSearch<LogType>(
     ['userId', 'createdAt', 'message'],
     ['createdAt'],
@@ -75,7 +74,7 @@ const SecurityLogPage = () => {
     {
       title: 'Время события',
       dataIndex: 'createdAt',
-      hidden: compact,
+      hidden: compact && !tablet,
       ...getColumnSearchProps<LogType>({
         title: 'Время события',
         type: 'date',
@@ -94,13 +93,25 @@ const SecurityLogPage = () => {
       key: 'message',
       render: (value: string, record) => (
         <>
-          <div className="security-log-page__message">
+          <Typography.Paragraph
+            className="security-log-page__message"
+            ellipsis={
+              tableSearch.query?.message
+                ? false
+                : {
+                    rows: 3,
+                    expandable: 'collapsible',
+                    symbol: (expanded) =>
+                      expanded ? 'Свернуть' : 'Показать полностью'
+                  }
+            }
+          >
             {highlightSearchMatch(value, tableSearch.query?.message)}
-          </div>
+          </Typography.Paragraph>
           {compact && (
             <div className="admin-table-compact-details admin-table-meta">
               <span>{getUserName(record.userId)}</span>
-              <TableDate value={record.createdAt} />
+              {!tablet && <TableDate value={record.createdAt} />}
             </div>
           )}
         </>
@@ -123,18 +134,20 @@ const SecurityLogPage = () => {
       context="Пользователи и роли"
       actions={
         <>
-          <Button
-            icon={<ReloadOutlined />}
-            onClick={() => query.refetch()}
-            loading={query.isFetching}
-          >
-            Обновить
-          </Button>
-          <DownloadCsvButton
-            type="log"
-            params={tableSearch.searchParams}
-            disabled={query.isFetching || query.isError || !data?.totalCount}
-          />
+          <SecondaryActions>
+            <Button
+              icon={<ReloadOutlined />}
+              onClick={() => query.refetch()}
+              loading={query.isFetching}
+            >
+              Обновить
+            </Button>
+            <DownloadCsvButton
+              type="log"
+              params={tableSearch.searchParams}
+              disabled={query.isFetching || query.isError || !data?.totalCount}
+            />
+          </SecondaryActions>
         </>
       }
     >
@@ -187,14 +200,16 @@ const SecurityLogPage = () => {
         onClearSort={tableSearch.clearSort}
         onReset={tableSearch.reset}
       />
-      <p className="page-layout__summary" role="status">
-        {query.isFetching
-          ? 'Загрузка событий…'
-          : data
-            ? `Всего событий: ${data.totalCount}`
-            : 'Журнал недоступен'}
-      </p>
-      {toggle && <div>{toggle}</div>}
+      <div className="admin-table-toolbar">
+        <p className="page-layout__summary" role="status">
+          {query.isFetching
+            ? 'Загрузка событий…'
+            : data
+              ? `Всего событий: ${data.totalCount}`
+              : 'Журнал недоступен'}
+        </p>
+        {toggle}
+      </div>
       <Table<LogType>
         onChange={tableSearch.handleTableChange}
         className={`page-layout__table admin-table ${compact ? 'admin-table--compact' : ''}`}

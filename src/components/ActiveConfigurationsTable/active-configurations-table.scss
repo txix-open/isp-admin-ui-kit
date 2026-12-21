@@ -18,8 +18,13 @@
     vertical-align: middle;
   }
   &__count {
+    display: inline-block;
     margin-left: 8px;
-    font-size: 13px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--ant-color-fill-tertiary);
+    font-size: 12px;
+    line-height: 18px;
     font-weight: 400;
   }
 

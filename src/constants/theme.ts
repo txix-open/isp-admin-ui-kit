@@ -66,10 +66,10 @@ export const darkTheme: AccentThemeConfig = {
     colorTextSecondary: '#a6a6a6',
     colorTextTertiary: '#a6a6a6',
     colorTextDescription: '#a6a6a6',
-    colorTextPlaceholder: '#929292',
+    colorTextPlaceholder: '#aaaaaa',
 
     // Бордеры
-    colorBorder: '#2a2a2a', // Спокойные рамки в обычном состоянии
+    colorBorder: '#414141', // Спокойные рамки в обычном состоянии
     colorBorderSecondary: '#333333', // Вторичные границы
 
     // Основной акцент (Primary)
@@ -99,7 +99,7 @@ export const darkTheme: AccentThemeConfig = {
     colorErrorBg: '#2c1618',
 
     // Hover фоны
-    colorFillTertiary: 'rgba(255, 255, 255, 0.03)',
+    colorFillTertiary: 'rgba(255, 255, 255, 0.06)',
     colorFillQuaternary: 'rgba(255, 255, 255, 0.01)',
     // INFO palette overrides
     colorInfoText: '#69b1ff',

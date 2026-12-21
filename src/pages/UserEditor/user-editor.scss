@@ -19,7 +19,7 @@
     &__wrap {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
+      gap: 8px 24px;
       width: 100%;
       max-width: 1040px;
       margin-inline: auto;
@@ -54,7 +54,7 @@
 
     &__content__wrap {
       grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
+      gap: 8px;
       padding: 16px;
     }
   }

@@ -62,9 +62,34 @@
     font-size: 13px;
   }
 
+  &__filters__toggle.ant-btn {
+    display: none;
+  }
+
+  @media (max-width: 1199px) {
+    &__filters__toggle.ant-btn {
+      display: inline-flex;
+    }
+    &__filters__reset:disabled {
+      display: none;
+    }
+    &__filters[data-expanded='false'] &__filters__select {
+      display: none;
+    }
+  }
+
   @media (max-width: 767px) {
+    .page-header__heading {
+      flex-basis: 170px;
+    }
+    .page-header__actions .ant-btn-primary {
+      width: 36px;
+      > span:not(.ant-btn-icon) {
+        display: none;
+      }
+    }
     &__filters__search {
-      flex-basis: 100%;
+      flex-basis: 160px;
     }
 
     &__filters__select {

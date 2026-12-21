@@ -83,6 +83,35 @@ test('applications', async ({ page }) => {
     }
   )
   await check(
+    'collapsed groups keep the app selected and allow switching groups',
+    async () => {
+      const resize = page.locator(
+        '.applications-page__groups [role="separator"]'
+      )
+      const picker = page.getByRole('combobox', { name: 'Группа приложений' })
+      await resize.press('Enter')
+      await expect(picker).toBeVisible()
+      await expect(resize.locator('..')).toHaveCSS(
+        'transition-property',
+        'none'
+      )
+      await expect(resize.locator('..')).toHaveCSS('width', '0px')
+      await expect(page.locator('.token-content')).toBeVisible()
+      await picker.click()
+      await page
+        .locator('.ant-select-item-option')
+        .filter({ hasText: /^Группа 2$/ })
+        .click()
+      await waitFor(`${route} === '/application_groups/2'`)
+      await expect(page.locator('.token-content')).toHaveCount(0)
+      await resize.press('Enter')
+      await expect(picker).toHaveCount(0)
+      await expect(
+        page.locator('.applications-page__groups .column__items__item.active')
+      ).toContainText('Группа 2')
+    }
+  )
+  await check(
     'new group preserves the selected app and URL filters',
     async () => {
       await show('/application_groups/1/application/101?search=Группа')

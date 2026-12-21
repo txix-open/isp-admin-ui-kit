@@ -272,6 +272,7 @@ const LayoutComponent = ({ customRouters }: LayoutComponentPropsType) => {
             size="min(300px, 100vw)"
             title="Навигация"
             className="admin-mobile-navigation"
+            classNames={{ wrapper: 'admin-mobile-navigation__panel' }}
             open={menuOpen}
             onClose={() => setMenuOpen(false)}
           >

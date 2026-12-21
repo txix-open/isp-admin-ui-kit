@@ -9,6 +9,7 @@ import TableSearchControls from '@components/ColumnSearch/TableSearchControls'
 import { highlightSearchMatch } from '@components/ColumnSearch/highlightSearchMatch'
 import DownloadCsvButton from '@components/DownloadCsvButton'
 import PageLayout, { PageAccessDenied } from '@components/PageLayout'
+import { SecondaryActions } from '@components/PageLayout/SecondaryActions'
 import {
   TableActionButton,
   TableActions,
@@ -21,9 +22,7 @@ import { useCompactTable } from '@components/TableUI/useCompactTable'
 import { notifyApiError } from '@utils/apiErrorNotifications'
 import { getUserFullName } from '@utils/userUtils/getFullNameUtil'
 
-import usePagePagination, {
-  usePageWithinTotal
-} from '@hooks/usePagePagination'
+import usePagePagination, { usePageWithinTotal } from '@hooks/usePagePagination'
 import useRole from '@hooks/useRole'
 import { useTableSearch } from '@hooks/useTableSearch'
 
@@ -36,7 +35,7 @@ import { SessionType } from '@type/session.type'
 const limit = 10
 
 const SessionsPage = () => {
-  const { compact, toggle } = useCompactTable()
+  const { compact, tablet, toggle } = useCompactTable()
   const tableSearch = useTableSearch<SessionType>(
     ['userId', 'id', 'createdAt', 'expiredAt', 'status'],
     ['createdAt', 'expiredAt'],
@@ -134,7 +133,8 @@ const SessionsPage = () => {
     {
       title: 'Начало сессии',
       dataIndex: 'createdAt',
-      hidden: compact,
+      hidden: compact && !tablet,
+      width: tablet ? 170 : undefined,
       ...getColumnSearchProps<SessionType>({
         title: 'Начало сессии',
         type: 'date',
@@ -178,6 +178,7 @@ const SessionsPage = () => {
       ? [
           {
             title: 'Действия',
+            fixed: compact ? undefined : ('end' as const),
             key: 'actions',
             width: compact ? 90 : 112,
             align: 'right' as const,
@@ -228,18 +229,20 @@ const SessionsPage = () => {
       context="Пользователи и роли"
       actions={
         <>
-          <Button
-            icon={<ReloadOutlined />}
-            onClick={() => query.refetch()}
-            loading={query.isFetching}
-          >
-            Обновить
-          </Button>
-          <DownloadCsvButton
-            type="session"
-            params={tableSearch.searchParams}
-            disabled={query.isFetching || query.isError || !data?.totalCount}
-          />
+          <SecondaryActions>
+            <Button
+              icon={<ReloadOutlined />}
+              onClick={() => query.refetch()}
+              loading={query.isFetching}
+            >
+              Обновить
+            </Button>
+            <DownloadCsvButton
+              type="session"
+              params={tableSearch.searchParams}
+              disabled={query.isFetching || query.isError || !data?.totalCount}
+            />
+          </SecondaryActions>
         </>
       }
     >
@@ -296,14 +299,16 @@ const SessionsPage = () => {
         onClearSort={tableSearch.clearSort}
         onReset={tableSearch.reset}
       />
-      <p className="page-layout__summary" role="status">
-        {query.isFetching
-          ? 'Загрузка сессий…'
-          : data
-            ? `Всего сессий: ${data.totalCount}`
-            : 'Список сессий недоступен'}
-      </p>
-      {toggle && <div>{toggle}</div>}
+      <div className="admin-table-toolbar">
+        <p className="page-layout__summary" role="status">
+          {query.isFetching
+            ? 'Загрузка сессий…'
+            : data
+              ? `Всего сессий: ${data.totalCount}`
+              : 'Список сессий недоступен'}
+        </p>
+        {toggle}
+      </div>
       <Table<SessionType>
         onChange={tableSearch.handleTableChange}
         className={`page-layout__table admin-table ${compact ? 'admin-table--compact' : ''}`}

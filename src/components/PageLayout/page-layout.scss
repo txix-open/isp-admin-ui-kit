@@ -246,4 +246,28 @@
   .page-header__actions:has(> .editor-actions--header) {
     display: none;
   }
+  .page-header__actions:has(.page-header__secondary) {
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+  .page-header__secondary {
+    display: contents;
+    > div:not([hidden]) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      order: 1;
+      flex-basis: 100%;
+    }
+  }
+  .page-header__inner:has(.page-header__secondary) .page-header__context {
+    display: none;
+  }
+  .page-header__inner:has(.page-header__secondary):not(:has(.ant-btn-primary))
+    .page-header__heading {
+    flex-basis: 160px;
+  }
+  .page-layout:not(.page-layout--split) > .page-layout__body {
+    gap: 10px;
+  }
 }

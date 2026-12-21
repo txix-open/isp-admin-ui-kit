@@ -1,5 +1,11 @@
-import { ClearOutlined, CloseOutlined, SearchOutlined } from '@ant-design/icons'
+import {
+  FilterOutlined,
+  ClearOutlined,
+  CloseOutlined,
+  SearchOutlined
+} from '@ant-design/icons'
 import { Button, Input, Select } from 'antd'
+import { useRef, useState } from 'react'
 
 import type { UserFilters } from './userFilters'
 
@@ -18,6 +24,8 @@ const UsersFilters = ({
   onReset,
   hasTableFilters = false
 }: UsersFiltersProps) => {
+  const toggle = useRef<HTMLButtonElement>(null)
+  const [expanded, setExpanded] = useState(false)
   const activeFilters: { name: 'search' | 'role' | 'status'; label: string }[] =
     []
   if (filters.search.trim()) {
@@ -43,19 +51,30 @@ const UsersFilters = ({
     <div
       className="users-page__filters"
       role="search"
+      data-expanded={expanded}
       aria-label="Поиск и фильтры пользователей"
     >
       <label className="users-page__filters__search">
-        <span>Поиск по загруженному списку</span>
+        <span>Поиск в списке</span>
         <Input
           id="users-search-filter"
           allowClear
           prefix={<SearchOutlined />}
           value={filters.search}
           placeholder="Имя, фамилия, email или ID"
+          aria-label="Поиск по загруженному списку"
           onChange={(event) => onChange('search', event.target.value)}
         />
       </label>
+      <Button
+        ref={toggle}
+        className="users-page__filters__toggle"
+        icon={<FilterOutlined />}
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+      >
+        Фильтры
+      </Button>
       <div className="users-page__filters__select">
         <label htmlFor="users-role-filter">Роль</label>
         <Select
@@ -86,6 +105,7 @@ const UsersFilters = ({
         />
       </div>
       <Button
+        className="users-page__filters__reset"
         icon={<ClearOutlined />}
         disabled={!activeFilters.length && !filters.search && !hasTableFilters}
         onClick={onReset}
@@ -110,7 +130,8 @@ const UsersFilters = ({
                     .closest('[role="search"]')
                     ?.querySelector<HTMLElement>(`#users-${name}-filter`)
                   onChange(name, '')
-                  control?.focus()
+                  if (control?.getClientRects().length) control.focus()
+                  else toggle.current?.focus()
                 }}
               >
                 <span className="users-page__filters__active-label">

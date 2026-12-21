@@ -125,6 +125,10 @@ export function renderPermissionScreen(screen, options = {}) {
     })),
     '@stores/index': { Context },
     '@stores/redusers/ActionCreators': { fetchProfile: noop },
+    '@hooks/useMobileWorkspace': { useMobileWorkspace: () => false },
+    '@components/PageLayout/SecondaryActions': {
+      SecondaryActions: ({ children }) => children
+    },
     '@components/PageLayout': {
       __esModule: true,
       default: ({ children, title, context, actions }) =>

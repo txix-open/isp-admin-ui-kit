@@ -5,6 +5,7 @@ import type { ComponentRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import PageLayout, { PageAccessDenied } from '@components/PageLayout'
+import { SecondaryActions } from '@components/PageLayout/SecondaryActions'
 import VariablesTable from '@components/VariablesComponents/VariablesTable/VariablesTable'
 
 import VariableEditorContent from '@pages/VariableEditor/VariableEditorContent'
@@ -72,13 +73,15 @@ const VariablesPage = () => {
       description="Общие значения для конфигураций. Значения секретов скрыты и недоступны для поиска."
       actions={
         <>
-          <Button
-            icon={<ReloadOutlined />}
-            loading={query.isFetching}
-            onClick={() => query.refetch()}
-          >
-            Обновить
-          </Button>
+          <SecondaryActions>
+            <Button
+              icon={<ReloadOutlined />}
+              loading={query.isFetching}
+              onClick={() => query.refetch()}
+            >
+              Обновить
+            </Button>
+          </SecondaryActions>
           {canAdd && (
             <Button
               ref={createButton}

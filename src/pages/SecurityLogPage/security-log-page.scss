@@ -1,4 +1,9 @@
-.security-log-page__message {
+div.ant-typography.security-log-page__message {
+  margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.security-log-page__message::first-line {
+  font-weight: 500;
 }

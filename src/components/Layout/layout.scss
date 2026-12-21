@@ -153,3 +153,10 @@
 .admin-mobile-navigation .ant-menu.layout-menu {
   border-inline-end: 0;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .ant-drawer .ant-drawer-content-wrapper.admin-mobile-navigation__panel {
+    transition: none;
+    transform: none;
+  }
+}

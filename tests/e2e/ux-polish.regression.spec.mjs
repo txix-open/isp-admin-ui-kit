@@ -262,3 +262,28 @@ test('clearing sort and resetting all filters leave usable keyboard targets', as
     page.locator('[data-table-field="userId"] .ant-table-filter-trigger')
   ).toBeFocused()
 })
+
+test('tablet users keep the role visible and full view restores Email with actions pinned', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 768, height: 900 })
+  await open(page, '/users')
+  await expect(page.getByRole('columnheader', { name: /Роль/ })).toBeVisible()
+  await expect(page.getByRole('columnheader', { name: /Email/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Полная таблица' }).click()
+  await expect(page.getByRole('columnheader', { name: /Email/ })).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: /Редактировать пользователя:/ }).first()
+  ).toBeInViewport()
+})
+
+test('security log details expand and collapse with the keyboard', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await open(page, '/security_logs')
+  const message = page.locator('.security-log-page__message').first()
+  await message.getByText('Показать полностью').press('Enter')
+  await message.getByText('Свернуть').press('Enter')
+  await expect(message.getByText('Показать полностью')).toBeVisible()
+})

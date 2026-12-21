@@ -23,7 +23,7 @@ const VariablesTable = ({
   unavailable,
   removingName
 }: VariablesTablePropsType) => {
-  const { compact, toggle } = useCompactTable()
+  const { compact, tablet, toggle } = useCompactTable()
   const [params, setParams] = useSearchParams()
   const state = readVariableTableState(params)
   const hasFilters = Boolean(state.name || state.value)
@@ -42,6 +42,7 @@ const VariablesTable = ({
     },
     onRemoveVariable,
     compact,
+    tablet,
     removingName
   )
 

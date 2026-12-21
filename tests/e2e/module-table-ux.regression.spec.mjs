@@ -181,17 +181,7 @@ test('module table ux', async ({ page }) => {
     ),
     0
   )
-  assert.equal(
-    await evaluate(
-      `document.body.textContent.includes('Активная конфигурация пока не выбрана')`
-    ),
-    true
-  )
-  assert.equal(
-    await evaluate(
-      `document.body.textContent.includes('Других конфигураций пока нет')`
-    ),
-    true
-  )
+  await expect(page.getByText('Конфигураций пока нет')).toBeVisible()
+  await expect(page.locator('.active-configurations-table')).toHaveCount(0)
   assert.equal(await evaluate('window.layoutFixtures.mutationCalls.length'), 0)
 })

@@ -119,6 +119,7 @@ const RolesContent = ({
     {
       title: 'Ключ в системе',
       dataIndex: 'key',
+      className: 'admin-table-meta',
       ...getColumnSearchProps('key', filteredInfo)
     }
   ]
@@ -140,10 +141,11 @@ const RolesContent = ({
           pagination={false}
           rowKey="key"
           sticky
-          scroll={{ x: 'max-content' }}
+          tableLayout="fixed"
           rowSelection={{
             selectedRowKeys: value,
             type: 'checkbox',
+            columnWidth: 40,
             onChange: (selectedRowKeys) => {
               onChange(selectedRowKeys)
             },

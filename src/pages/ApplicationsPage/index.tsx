@@ -9,10 +9,11 @@ import AppGroupModal from '@components/AppGroupModal'
 import ApplicationsContent from '@components/ApplicationsContent'
 import ApplicationEmptyPanel from '@components/ApplicationsContent/ApplicationEmptyPanel'
 import PageLayout, { PageLoading } from '@components/PageLayout'
+import { SecondaryActions } from '@components/PageLayout/SecondaryActions'
 
 import { notifyApiError } from '@utils/apiErrorNotifications'
-import { irreversibleDelete } from '@utils/deleteConfirmation'
 import { setUrlValue } from '@utils/columnLayoutUtils'
+import { irreversibleDelete } from '@utils/deleteConfirmation'
 import { filterFirstColumnItems } from '@utils/firstColumnUtils'
 
 import { useAppDispatch } from '@hooks/redux'
@@ -140,6 +141,41 @@ const ApplicationsPage = () => {
       )
   }
 
+  const groupPicker = (
+    <div className="applications-content__group-picker">
+      <label htmlFor="application-group-picker">Группа</label>
+      {search.trim() && (
+        <Button
+          size="small"
+          type="link"
+          onClick={() =>
+            setUrlValue(
+              '',
+              setParams,
+              isAppSearch ? 'appSearch' : 'search',
+              true
+            )
+          }
+        >
+          Сбросить поиск
+        </Button>
+      )}
+      <Select
+        id="application-group-picker"
+        aria-label="Группа приложений"
+        showSearch={{ optionFilterProp: 'label' }}
+        value={group ? { value: id, label: group.name } : undefined}
+        labelInValue
+        options={items.map(({ id, name }) => ({
+          value: String(id),
+          label: name
+        }))}
+        placeholder="Выберите группу"
+        onChange={({ value }) => openGroup(value)}
+      />
+    </div>
+  )
+
   const renderDetails = () => {
     if (groups.isLoading) return <PageLoading label="Загрузка групп" />
     if (groups.isError && !groups.data)
@@ -165,10 +201,22 @@ const ApplicationsPage = () => {
       <ApplicationsContent
         key={group.id}
         group={group}
+        groupPicker={groupPicker}
         onBackToGroups={() => openGroup('')}
       />
     )
   }
+
+  const createAction = canAdd && (
+    <Button
+      type={id ? 'default' : 'primary'}
+      icon={<PlusOutlined />}
+      onClick={() => openDialog('new-group')}
+      disabled={busy}
+    >
+      Новая группа
+    </Button>
+  )
 
   if (!canView)
     return <Result status="403" title="Нет доступа к приложениям и группам" />
@@ -180,19 +228,16 @@ const ApplicationsPage = () => {
       focusOnMount={!id}
       actions={
         <>
-          <Button onClick={() => groups.refetch()} loading={groups.isFetching}>
-            Обновить группы
-          </Button>
-          {canAdd && (
+          <SecondaryActions>
             <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => openDialog('new-group')}
-              disabled={busy}
+              onClick={() => groups.refetch()}
+              loading={groups.isFetching}
             >
-              Новая группа
+              Обновить группы
             </Button>
-          )}
+            {id && createAction}
+          </SecondaryActions>
+          {!id && createAction}
         </>
       }
     >
@@ -299,6 +344,7 @@ const ApplicationsPage = () => {
         <div
           className={`applications-page__details${group && !groups.isLoading ? '' : ' workspace-card'}`}
         >
+          {!id && Boolean(groups.data?.length) && groupPicker}
           {renderDetails()}
         </div>
       </section>

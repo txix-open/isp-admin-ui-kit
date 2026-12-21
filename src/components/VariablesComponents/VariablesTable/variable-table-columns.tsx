@@ -43,6 +43,7 @@ export const useVariableColumns = (
   filteredInfo: Filters,
   onRemoveVariable: (name: string) => void | Promise<void>,
   compact: boolean,
+  tablet: boolean,
   removingName?: string
 ): TableColumnType<VariableType>[] => {
   const navigate = useNavigate()
@@ -98,7 +99,7 @@ export const useVariableColumns = (
     {
       title: 'Описание',
       dataIndex: 'description',
-      hidden: compact,
+      hidden: compact && !tablet,
       key: 'description',
       className: 'admin-table-meta',
       align: 'left',
@@ -204,6 +205,7 @@ export const useVariableColumns = (
     },
     {
       title: 'Действия',
+      fixed: compact ? undefined : ('end' as const),
       dataIndex: 'actions',
       key: 'actions',
       width: compact ? 90 : 150,

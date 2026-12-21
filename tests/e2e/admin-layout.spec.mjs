@@ -22,6 +22,8 @@ test('form fields and keyboard focus remain distinguishable from the workspace',
 }) => {
   await show(page, '/users', colorScheme === 'dark')
   const header = page.locator('.page-header--screen')
+  if (page.viewportSize().width < 768)
+    await header.getByRole('button', { name: 'Другие действия' }).click()
   const exportButton = header.getByRole('button', { name: /^Скачать CSV/ })
   const field = page.getByPlaceholder('Имя, фамилия, email или ID')
   await expect(field).toBeVisible()
@@ -175,14 +177,12 @@ test('CSV export is a secondary header action on all four screens', async ({
     ['/users', 'user', { applicationGroup: 'fixture-client' }],
     ['/roles', 'role', { applicationGroup: 'fixture-client' }],
     ['/sessions?page=2', 'session', {}],
-    [
-      '/security_logs?page=2',
-      'log',
-      { query: { message: 'Изменены права' } }
-    ]
+    ['/security_logs?page=2', 'log', { query: { message: 'Изменены права' } }]
   ]
   for (const [path, type, params] of cases) {
     await show(page, path, colorScheme === 'dark')
+    if (page.viewportSize().width < 768)
+      await page.getByRole('button', { name: 'Другие действия' }).click()
     const button = page
       .locator('.page-header__actions')
       .getByRole('button', { name: /^Скачать CSV/ })

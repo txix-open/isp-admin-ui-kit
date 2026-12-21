@@ -3,6 +3,26 @@ import assert from 'node:assert/strict'
 
 const fixture = new URL('../../build/playwright/layout.html', import.meta.url)
 
+test('mobile navigation stays in place with reduced motion', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(fixture.href)
+  await page.evaluate(() => window.layoutTest.show('/users'))
+
+  await page.getByRole('button', { name: 'Меню', exact: true }).click()
+  const drawer = page.getByRole('dialog', { name: 'Навигация' })
+  const panel = page.locator('.admin-mobile-navigation__panel')
+  await expect(drawer).toBeVisible()
+  await expect(panel).toHaveCSS('transition-property', 'none')
+  await expect(panel).toHaveCSS('transform', 'none')
+  await expect(panel).toHaveCSS('left', '0px')
+
+  await page.keyboard.press('Escape')
+  await expect(drawer).toBeHidden()
+})
+
 test('menu', async ({ page }) => {
   test.setTimeout(90_000)
   const evaluate = (expression) => page.evaluate(expression)

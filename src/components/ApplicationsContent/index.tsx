@@ -14,7 +14,7 @@ import {
   Tooltip
 } from 'antd'
 import { Column } from 'isp-ui-kit'
-import { useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import { UseFormSetError } from 'react-hook-form'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
@@ -49,9 +49,11 @@ import './applications-content.scss'
 
 const ApplicationsContent = ({
   group,
+  groupPicker,
   onBackToGroups
 }: {
   group: ApplicationsGroupType
+  groupPicker: ReactNode
   onBackToGroups: () => void
 }) => {
   const { appId = '' } = useParams()
@@ -251,6 +253,7 @@ const ApplicationsContent = ({
       )}
       <div className="applications-content__panels">
         <div className="applications-content__list workspace-card workspace-card--navigation">
+          {groupPicker}
           <Column<ApplicationAppType>
             columnKey="applications-content"
             title={
@@ -279,7 +282,7 @@ const ApplicationsContent = ({
                 {canAdd && (
                   <Tooltip title="Новое приложение">
                     <Button
-                      type="primary"
+                      type={appId ? 'default' : 'primary'}
                       size="small"
                       aria-label="Новое приложение"
                       icon={<PlusOutlined />}

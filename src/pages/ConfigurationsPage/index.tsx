@@ -1,5 +1,5 @@
 import { PlusOutlined } from '@ant-design/icons'
-import { Alert, Button } from 'antd'
+import { Alert, Button, Empty } from 'antd'
 import { memo, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 
@@ -143,27 +143,41 @@ const Configurations = () => {
           }
         />
       )}
-      <ActiveConfigurationsTable
-        currentModule={currentModule}
-        isActiveTable
-        loading={isLoading}
-        loadFailed={isError && !hasData}
-        data={activeConfigs}
-        handleShowConfig={(config) => {
-          setCurrentConfig(config)
-          setisShowModalOpen(true)
-        }}
-      />
-      <ActiveConfigurationsTable
-        loading={isLoading}
-        loadFailed={isError && !hasData}
-        currentModule={currentModule}
-        data={inactiveConfigs}
-        handleShowConfig={(config) => {
-          setCurrentConfig(config)
-          setisShowModalOpen(true)
-        }}
-      />
+      {!isLoading &&
+      !isError &&
+      hasData &&
+      !activeConfigs.length &&
+      !inactiveConfigs.length ? (
+        <Empty
+          className="admin-table-empty"
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          description="Конфигураций пока нет"
+        />
+      ) : (
+        <>
+          <ActiveConfigurationsTable
+            currentModule={currentModule}
+            isActiveTable
+            loading={isLoading}
+            loadFailed={isError && !hasData}
+            data={activeConfigs}
+            handleShowConfig={(config) => {
+              setCurrentConfig(config)
+              setisShowModalOpen(true)
+            }}
+          />
+          <ActiveConfigurationsTable
+            loading={isLoading}
+            loadFailed={isError && !hasData}
+            currentModule={currentModule}
+            data={inactiveConfigs}
+            handleShowConfig={(config) => {
+              setCurrentConfig(config)
+              setisShowModalOpen(true)
+            }}
+          />
+        </>
+      )}
     </section>
   )
 }

@@ -279,7 +279,7 @@ const ActiveConfigurationsTable: FC<ActiveConfigurationsTablePropsType> = ({
   return (
     <div
       ref={tableRef}
-      className={`active-configurations-table${isActiveTable ? ' active-configurations-table--active' : ''}${compact ? ' active-configurations-table--compact' : ''}`}
+      className={`active-configurations-table${isActiveTable && data.length ? ' active-configurations-table--active' : ''}${compact ? ' active-configurations-table--compact' : ''}`}
     >
       <div className="active-configurations-table__buttons">
         <h2 className="active-configurations-table__title">

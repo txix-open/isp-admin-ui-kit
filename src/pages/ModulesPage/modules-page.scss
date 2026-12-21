@@ -67,6 +67,11 @@
     }
 
     &__count .ant-badge-count {
+      height: 20px;
+      padding-inline: 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 20px;
       font-variant-numeric: tabular-nums;
     }
 

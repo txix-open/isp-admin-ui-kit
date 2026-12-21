@@ -137,10 +137,10 @@ const ModulesPage = () => {
                     indicator: {
                       backgroundColor: instances
                         ? 'var(--ant-color-primary-bg)'
-                        : 'var(--ant-color-error-bg)',
+                        : 'var(--ant-color-fill-secondary)',
                       color: instances
                         ? 'var(--ant-color-primary-text)'
-                        : 'var(--ant-color-error-text)'
+                        : 'var(--ant-color-text-secondary)'
                     }
                   }}
                 />

@@ -18,7 +18,7 @@ import type { ColumnsType } from 'antd/es/table'
 import ClipboardJS from 'clipboard'
 import dayjs from 'dayjs'
 import { FormSelect } from 'isp-ui-kit'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { ValidationRules } from '@constants/form/validationRules'
@@ -45,6 +45,17 @@ import { PermissionKeysType } from '@type/roles.type'
 
 import './tokens.scss'
 
+const renderExpiry = (value: number, record: ApplicationTokenType) => {
+  if (value === -1) return 'Бессрочно'
+  const expiry = dayjs(record.createdAt).add(value, 'millisecond')
+  if (!expiry.isValid()) return '—'
+  return expiry.isBefore(dayjs()) ? (
+    <TableStatus tone="warning">Истёк</TableStatus>
+  ) : (
+    <TableDate value={expiry.toISOString()} />
+  )
+}
+
 const lifetimeOptions = [
   { value: 3600000, label: 'Один час' },
   { value: 86400000, label: 'Один день' },
@@ -56,6 +67,17 @@ const lifetimeOptions = [
 const TokenContent = ({ id }: { id: number }) => {
   const { hasPermission } = useRole()
   const canView = hasPermission(PermissionKeysType.application_group_token_view)
+  const container = useRef<HTMLElement>(null)
+  const [compact, setCompact] = useState(true)
+  useLayoutEffect(() => {
+    const element = container.current
+    if (!element) return
+    const observer = new ResizeObserver(([entry]) => {
+      setCompact(entry.contentRect.width < 622)
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [canView])
   const canAdd = hasPermission(PermissionKeysType.application_group_token_add)
   const canRemove = hasPermission(
     PermissionKeysType.application_group_token_delete
@@ -119,12 +141,27 @@ const TokenContent = ({ id }: { id: number }) => {
       title: 'Токен',
       dataIndex: 'token',
       className: 'admin-table-name',
-      width: 130,
-      render: maskToken
+      width: compact ? undefined : 130,
+      render: (value: string, record) => (
+        <>
+          {maskToken(value)}
+          {compact && (
+            <div className="admin-table-compact-details">
+              <span className="admin-table-meta">
+                Выпущен <TableDate value={record.createdAt} />
+              </span>
+              <span>
+                Срок действия: {renderExpiry(record.expireTime, record)}
+              </span>
+            </div>
+          )}
+        </>
+      )
     },
     {
       title: 'Выпущен',
       dataIndex: 'createdAt',
+      hidden: compact,
       width: 190,
       render: (value: string) => <TableDate value={value} />
     },
@@ -132,21 +169,13 @@ const TokenContent = ({ id }: { id: number }) => {
       title: 'Срок действия',
       dataIndex: 'expireTime',
       width: 190,
-      render: (value: number, record) => {
-        if (value === -1) return 'Бессрочно'
-        const expiry = dayjs(record.createdAt).add(value, 'millisecond')
-        if (!expiry.isValid()) return '—'
-        return expiry.isBefore(dayjs()) ? (
-          <TableStatus tone="warning">Истёк</TableStatus>
-        ) : (
-          <TableDate value={expiry.toISOString()} />
-        )
-      }
+      hidden: compact,
+      render: renderExpiry
     },
     {
       title: 'Действия',
       key: 'actions',
-      width: 112,
+      width: compact ? 90 : 112,
       align: 'right',
       render: (_, record) => (
         <TableActions>
@@ -186,16 +215,18 @@ const TokenContent = ({ id }: { id: number }) => {
 
   if (!canView) return <Result status="403" title="Нет доступа к токенам" />
   return (
-    <section className="token-content">
+    <section ref={container} className="token-content">
       <header className="token-content__header">
         <h3>Токены приложения</h3>
         <SearchAppByToken />
         <Button
           icon={<ReloadOutlined />}
+          aria-label="Обновить токены"
+          title="Обновить токены"
           loading={query.isFetching}
           onClick={() => query.refetch()}
         >
-          Обновить токены
+          {!compact && 'Обновить токены'}
         </Button>
         {canAdd && (
           <Button
@@ -229,7 +260,7 @@ const TokenContent = ({ id }: { id: number }) => {
         />
       )}
       <Table<ApplicationTokenType>
-        className="admin-table"
+        className={compact ? 'admin-table admin-table--compact' : 'admin-table'}
         size="middle"
         rowKey="token"
         tableLayout="fixed"
@@ -237,7 +268,6 @@ const TokenContent = ({ id }: { id: number }) => {
         columns={columns}
         dataSource={query.data ?? []}
         pagination={false}
-        scroll={{ x: 610 }}
         locale={{
           emptyText:
             query.isError && !query.data ? (

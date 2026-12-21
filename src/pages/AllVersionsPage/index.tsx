@@ -267,6 +267,7 @@ const AllVersionsPage = () => {
     {
       key: 'actions',
       title: 'Действия',
+      fixed: 'end' as const,
       dataIndex: 'actions',
       width: 152,
       align: 'right',

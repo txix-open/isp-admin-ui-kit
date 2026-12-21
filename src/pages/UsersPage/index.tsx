@@ -15,6 +15,7 @@ import TableSearchControls from '@components/ColumnSearch/TableSearchControls'
 import { highlightSearchMatch } from '@components/ColumnSearch/highlightSearchMatch'
 import DownloadCsvButton from '@components/DownloadCsvButton'
 import PageLayout, { PageAccessDenied } from '@components/PageLayout'
+import { SecondaryActions } from '@components/PageLayout/SecondaryActions'
 import {
   TableActionButton,
   TableActions,
@@ -49,7 +50,7 @@ import './users-page.scss'
 const pageSize = 20
 
 const UsersPage = () => {
-  const { compact, toggle } = useCompactTable()
+  const { compact, tablet, fullView, toggle } = useCompactTable(true)
   const tableSearch = useTableSearch<UserType>(
     ['id', 'userId', 'description', 'email', 'roles', 'lastSessionCreatedAt'],
     ['lastSessionCreatedAt'],
@@ -205,7 +206,7 @@ const UsersPage = () => {
   }
 
   const renderStatus = (blocked: boolean) => (
-    <TableStatus tone={blocked ? 'error' : 'neutral'}>
+    <TableStatus tone={blocked ? 'error' : 'success'}>
       {blocked ? 'Заблокирован' : 'Не заблокирован'}
     </TableStatus>
   )
@@ -224,7 +225,7 @@ const UsersPage = () => {
     },
     {
       title: 'Пользователь',
-      width: compact ? undefined : 220,
+      width: compact ? undefined : fullView ? 220 : 260,
       dataIndex: 'userId',
       sorter: true,
       ...getColumnSearchProps<UserType>({
@@ -238,14 +239,16 @@ const UsersPage = () => {
       key: 'userId',
       className: 'admin-table-name',
       render: (_, record) =>
-        compact ? (
+        !fullView ? (
           <>
             <div>{getUserFullName(record)}</div>
             <div className="admin-table-compact-details">
               {record.email && (
-                <span className="admin-table-meta">{record.email}</span>
+                <span className="admin-table-meta">
+                  {highlightSearchMatch(record.email, tableSearch.query?.email)}
+                </span>
               )}
-              {renderStatus(record.blocked)}
+              {compact && renderStatus(record.blocked)}
             </div>
           </>
         ) : (
@@ -254,7 +257,7 @@ const UsersPage = () => {
     },
     {
       title: 'Описание',
-      width: 240,
+      width: fullView ? 240 : 200,
       dataIndex: 'description',
       hidden: compact,
       ...getColumnSearchProps<UserType>({ title: 'Описание' }),
@@ -268,7 +271,7 @@ const UsersPage = () => {
       title: 'Email',
       width: 240,
       dataIndex: 'email',
-      hidden: compact,
+      hidden: !fullView,
       ...getColumnSearchProps<UserType>({ title: 'Email' }),
       sorter: true,
       render: (value) => highlightSearchMatch(value, tableSearch.query?.email),
@@ -286,7 +289,7 @@ const UsersPage = () => {
       title: 'Роль',
       width: 160,
       dataIndex: 'roles',
-      hidden: compact,
+      hidden: compact && !tablet,
       ...getColumnSearchProps<UserType>({
         title: 'Роль',
         type: 'select',
@@ -324,6 +327,7 @@ const UsersPage = () => {
     },
     {
       title: 'Действия',
+      fixed: compact ? undefined : ('end' as const),
       dataIndex: 'actions',
       align: 'right',
       key: 'actions',
@@ -383,29 +387,33 @@ const UsersPage = () => {
       context="Пользователи и роли"
       actions={
         <>
-          <Button
-            icon={<ReloadOutlined />}
-            loading={usersQuery.isFetching || rolesQuery.isFetching}
-            onClick={() => {
-              void usersQuery.refetch()
-              void rolesQuery.refetch()
-            }}
-          >
-            Обновить
-          </Button>
-          <DownloadCsvButton
-            type="user"
-            params={tableSearch.searchParams}
-            disabled={
-              hasFilters ||
-              usersQuery.isFetching ||
-              usersQuery.isError ||
-              !usersQuery.currentData?.length
-            }
-          />
+          <SecondaryActions>
+            <Button
+              icon={<ReloadOutlined />}
+              loading={usersQuery.isFetching || rolesQuery.isFetching}
+              onClick={() => {
+                void usersQuery.refetch()
+                void rolesQuery.refetch()
+              }}
+            >
+              Обновить
+            </Button>
+            <DownloadCsvButton
+              type="user"
+              params={tableSearch.searchParams}
+              disabled={
+                hasFilters ||
+                usersQuery.isFetching ||
+                usersQuery.isError ||
+                !usersQuery.currentData?.length
+              }
+            />
+          </SecondaryActions>
           {hasCreateUserPermission && (
             <Button
               onClick={openCreate}
+              aria-label="Новый пользователь"
+              title="Новый пользователь"
               data-cy="users-page__header__addButton"
               type="primary"
               icon={<PlusOutlined />}
@@ -479,20 +487,23 @@ const UsersPage = () => {
         onClearSort={tableSearch.clearSort}
         onReset={resetFilters}
       />
-      <p className="users-page__summary" role="status">
-        {usersQuery.isLoading
-          ? 'Загрузка пользователей…'
-          : usersQuery.isError && !usersQuery.data
-            ? 'Список пользователей недоступен'
-            : `Найдено ${filteredUsers.length} из ${allUsers.length} загруженных пользователей`}
-      </p>
+      <div className="admin-table-toolbar">
+        <p className="users-page__summary" role="status">
+          {usersQuery.isLoading
+            ? 'Загрузка пользователей…'
+            : usersQuery.isError && !usersQuery.data
+              ? 'Список пользователей недоступен'
+              : `Найдено ${filteredUsers.length} из ${allUsers.length}`}
+        </p>
+        {toggle}
+      </div>
       {hasFilters && (
         <p className="users-page__summary">
           Для выгрузки CSV снимите фильтры загруженного списка. CSV учитывает
           фильтры в заголовках колонок.
         </p>
       )}
-      {toggle && <div>{toggle}</div>}
+
       <div className="users-page__content__wrap-table">
         <Table<UserType>
           onChange={tableSearch.handleTableChange}
@@ -504,7 +515,7 @@ const UsersPage = () => {
           size="middle"
           loading={usersQuery.isFetching}
           tableLayout={compact ? 'fixed' : undefined}
-          scroll={compact ? undefined : { x: 1422 }}
+          scroll={compact ? undefined : { x: fullView ? 1422 : 1182 }}
           pagination={{
             current: currentPage,
             pageSize,
