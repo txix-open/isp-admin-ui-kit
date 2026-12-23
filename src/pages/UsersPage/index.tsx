@@ -26,6 +26,7 @@ import { getColumnSearchProps } from '@components/ColumnSearch'
 import { highlightSearchMatch } from '@components/ColumnSearch/highlightSearchMatch'
 import DownloadCsvButton from '@components/DownloadCsvButton'
 
+import { getConfigProperty } from '@utils/configUtils'
 import { getUserFullName } from '@utils/userUtils/getFullNameUtil'
 
 import useRole from '@hooks/useRole'
@@ -40,6 +41,8 @@ import { PermissionKeysType } from '@type/roles.type'
 import { UserType } from '@type/user.type'
 
 import './users-page.scss'
+
+const passwordLoginEnabled = getConfigProperty('ENABLE_PASSWORD_LOGIN', true)
 
 const UsersPage = () => {
   const { query, searchParams, handleTableChange } = useTableSearch<UserType>(
@@ -233,7 +236,7 @@ const UsersPage = () => {
           <div className="users-page__content__table__actions">
             <Button.Group className="button_group">
               {hasBlockUserPermission && renderBlockButton(record)}
-              {hasUpdateUserPermission && (
+              {hasUpdateUserPermission && passwordLoginEnabled && (
                 <Tooltip key="EditOutlined" title="Редактировать пользователя">
                   <Button
                     data-cy={`users-page__content__table__actions__edit-btn ${record.id}`}
@@ -290,7 +293,7 @@ const UsersPage = () => {
               }
             />
           )}
-          {hasCreateUserPermission && (
+          {hasCreateUserPermission && passwordLoginEnabled && (
             <Button
               disabled={!hasCreateUserPermission}
               onClick={() =>
