@@ -13,6 +13,8 @@ import { useNavigate } from 'react-router-dom'
 
 import ChangePasswordModal from '@components/ChangePasswordModal'
 
+import { getConfigProperty } from '@utils/configUtils'
+
 import { useAppSelector } from '@hooks/redux'
 import useLogout from '@hooks/useLogout'
 import useRole from '@hooks/useRole'
@@ -25,6 +27,8 @@ import { PermissionKeysType } from '@type/roles.type'
 
 import { highlightPermission } from './permissionUtils'
 import './profile-page.scss'
+
+const passwordLoginEnabled = getConfigProperty('ENABLE_PASSWORD_LOGIN', true)
 
 const ProfilePage = () => {
   const { token } = theme.useToken()
@@ -193,7 +197,7 @@ const ProfilePage = () => {
                 <SafetyCertificateOutlined aria-hidden />
                 Безопасность
               </h2>
-              {canChangePassword && (
+              {canChangePassword && passwordLoginEnabled && (
                 <div className="profile-page__setting-row">
                   <div>
                     <h3 className="profile-page__setting-title">Пароль</h3>
