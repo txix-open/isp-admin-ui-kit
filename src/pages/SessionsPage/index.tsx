@@ -162,6 +162,7 @@ const SessionsPage = () => {
     {
       dataIndex: 'actions',
       key: 'actions',
+      fixed: 'end',
       render: (_, record) => {
         if (record.status !== SessionStatusKeysType.allowed) {
           return null
@@ -221,6 +222,7 @@ const SessionsPage = () => {
             loading={isFetching}
             onChange={handleTableChange}
             columns={columns}
+            scroll={{ x: 'max-content' }}
           />
         </div>
         <div className="sessions-page__content__pagination">

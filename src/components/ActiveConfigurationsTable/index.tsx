@@ -184,6 +184,7 @@ const ActiveConfigurationsTable: FC<ActiveConfigurationsTablePropsType> = ({
       dataIndex: 'actions',
       key: 'actions',
       align: 'center',
+      fixed: 'end',
       render: (_: unknown, record: ConfigType) => (
         <ActiveTableActionButtons
           isActive={isActiveTable}
@@ -219,6 +220,7 @@ const ActiveConfigurationsTable: FC<ActiveConfigurationsTablePropsType> = ({
         pagination={false}
         columns={columns}
         dataSource={data}
+        scroll={{ x: 'max-content' }}
       />
     </div>
   )
