@@ -161,6 +161,7 @@ const TokenContent = ({ id }: TokenPropTypes) => {
       title: 'Действия',
       dataIndex: 'token',
       key: 'actions',
+      fixed: 'end',
       render: (value, record) => {
         return (
           <Button.Group>
@@ -243,6 +244,7 @@ const TokenContent = ({ id }: TokenPropTypes) => {
             pagination={false}
             columns={columns}
             dataSource={data}
+            scroll={{ x: 'max-content' }}
           />
           {canAddToken && (
             <Button

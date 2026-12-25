@@ -199,6 +199,7 @@ const AllVersionsPage = () => {
       key: 'actions',
       title: 'Действия',
       dataIndex: 'actions',
+      fixed: 'end',
       render: renderActionsField
     }
   ]
@@ -230,6 +231,7 @@ const AllVersionsPage = () => {
         <Table
           columns={columns}
           dataSource={versions}
+          scroll={{ x: 'max-content' }}
           pagination={{ pageSize: 30 }}
           rowKey={(record) => record.id}
         />

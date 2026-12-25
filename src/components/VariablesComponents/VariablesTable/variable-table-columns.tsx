@@ -140,6 +140,7 @@ export const getColumns = (
       key: 'actions',
       width: 150,
       align: 'center',
+      fixed: 'end',
       render: (_, record) => {
         if (!canEditPermission) {
           return null

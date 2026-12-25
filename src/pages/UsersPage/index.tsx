@@ -231,6 +231,7 @@ const UsersPage = () => {
     {
       dataIndex: 'actions',
       key: 'actions',
+      fixed: 'end',
       render: (_, record) => {
         return (
           <div className="users-page__content__table__actions">
@@ -323,6 +324,7 @@ const UsersPage = () => {
             onChange={handleTableChange}
             dataSource={allUsers}
             columns={columns}
+            scroll={{ x: 'max-content' }}
           />
         </div>
       </section>
